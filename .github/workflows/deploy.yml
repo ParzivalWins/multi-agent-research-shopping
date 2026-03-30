@@ -1,11 +1,12 @@
-name: Deploy ADK Researcher Agent
+name: Deploy Multi-Agent Shop
 
 on:
   push:
     branches: [ main ]
     paths:
-      - 'src/researcher.py'
+      - 'src/**'
       - 'tools/**'
+      - '.github/workflows/deploy.yml'
 
 jobs:
   deploy:
@@ -22,9 +23,18 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Build and Deploy to Cloud Run
+      - name: Deploy Dispatcher (FastAPI)
         run: |
-          # We use the ADK CLI to deploy directly
+          gcloud run deploy dispatcher \
+            --source . \
+            --command "python src/dispatcher.py" \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --region=us-central1 \
+            --allow-unauthenticated \
+            --max-instances=5
+
+      - name: Deploy Researcher (ADK)
+        run: |
           pip install google-adk
           adk deploy cloud_run \
             --project=${{ secrets.GCP_PROJECT_ID }} \
