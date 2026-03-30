@@ -40,4 +40,5 @@ jobs:
             --project=${{ secrets.GCP_PROJECT_ID }} \
             --region=us-central1 \
             --trace_to_cloud \
-            ./src/researcher.py
+            ./src/researcher.py \
+            -- --max-instances=5
