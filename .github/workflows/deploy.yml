@@ -1,0 +1,43 @@
+name: Deploy Multi-Agent Shop
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'tools/**'
+      - '.github/workflows/deploy.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Auth to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Dispatcher (FastAPI)
+        run: |
+          gcloud run deploy dispatcher \
+            --source . \
+            --command "python src/dispatcher.py" \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --region=us-central1 \
+            --allow-unauthenticated \
+            --max-instances=5
+
+      - name: Deploy Researcher (ADK)
+        run: |
+          pip install google-adk
+          adk deploy cloud_run \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
+            --region=us-central1 \
+            --trace_to_cloud \
+            ./src/researcher.py
