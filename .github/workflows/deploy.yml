@@ -29,6 +29,8 @@ jobs:
         run: |
           gcloud run deploy dispatcher \
             --source . \
+            --command=python \
+            --args="-m,src.dispatcher" \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --allow-unauthenticated \
