@@ -25,12 +25,17 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
+      - name: Reset Sticky Metadata
+        run: |
+          gcloud run services update dispatcher \
+            --clear-command \
+            --project=geminislackmulltiagentshop \
+            --region=us-central1 || true
+
       - name: Deploy Dispatcher (FastAPI)
         run: |
           gcloud run deploy dispatcher \
             --source . \
-            --command=python \
-            --args="-m,src.dispatcher" \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --allow-unauthenticated \
