@@ -18,47 +18,64 @@ SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN") or os.environ.get("SLACK_BOT
 class ResearchRequest(BaseModel):
     query: str
 
-@app.post("/slack/events")
-async def slack_events(request: Request):
-    """Handle Slack events and URL verification"""
-    try:
-        data = await request.json()
-    except Exception:
-        raise HTTPException(status_code=400, detail="Invalid JSON body")
-    
-    # Slack sends a 'challenge' to verify your URL is alive
-    if data.get("type") == "url_verification":
-        return {"challenge": data.get("challenge")}
-    
-    # Handle Slash Commands (e.g., /research)
-    if "command" in data or data.get("type") == "event_callback":
-        command_text = data.get("text", "")
-        if not command_text and "event" in data:
-            command_text = data["event"].get("text", "")
-            
-        if not command_text:
-            return {"text": "Please provide a query: `/research [product name]`"}
-        
-        # Trigger background logic by delegating to Researcher agent via HTTP
-        # Note: We do this synchronously for simple Slack handling, 
-        # or we can use Task ID pattern if Researcher supports it.
-        # ADK Agents typically respond directly to execution calls.
-        
-        try:
-            logger.info(f"Forwarding query to Research Agent: {command_text}")
-            # ADK Agents often expose a POST endpoint for the main logic
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                 # Standard ADK execution endpoint usually /run or similar
-                 # For now, let's assume we call a standard path
-                 response = await client.post(f"{RESEARCHER_URL}/query", json={"query": command_text})
-                 result = response.json()
-                 
-            return {"text": f"Agent Research Results: {result.get('answer', 'Thinking...')}"}
-        except Exception as e:
-            logger.error(f"Failed to reach Research Agent: {e}")
-            return {"text": f"Agent Research initialized: {command_text}. Processing in background... (Task queued)"}
+from fastapi import BackgroundTasks
 
-    return {"status": "ok"}
+async def process_research(command_text: str, response_url: str):
+    logger.info(f"Background task: Forwarding query to Research Agent: {command_text}")
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            # Provide input to researcher
+            # Different ADK apps might use /run or /query, we try both or the default ADK logic
+            response = await client.post(f"{RESEARCHER_URL}/run", json={"message": command_text})
+            if response.status_code == 404:
+                response = await client.post(f"{RESEARCHER_URL}/query", json={"query": command_text})
+            
+            result = response.json()
+            text_result = f"Agent Research Results:\n```{result}```"
+    except Exception as e:
+        logger.error(f"Failed to reach Research Agent: {e}")
+        text_result = f"Failed to perform research: {e}"
+
+    if response_url:
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.post(response_url, json={"text": text_result})
+        except Exception as e:
+            logger.error(f"Failed to push result to response_url: {e}")
+
+
+@app.post("/slack/events")
+async def slack_events(request: Request, background_tasks: BackgroundTasks):
+    """Handle Slack events and URL verification"""
+    content_type = request.headers.get("content-type", "")
+    
+    if "application/json" in content_type:
+        try:
+            data = await request.json()
+        except Exception:
+            raise HTTPException(status_code=400, detail="Invalid JSON body")
+        
+        # URL verification
+        if data.get("type") == "url_verification":
+            return {"challenge": data.get("challenge")}
+            
+        command_text = data.get("event", {}).get("text", "")
+        response_url = None
+    else:
+        # Form encoded Slash Command
+        form_data = await request.form()
+        data = dict(form_data)
+        command_text = data.get("text", "")
+        response_url = data.get("response_url")
+
+    # Clean the command text if needed
+    if not command_text:
+        return {"text": "Please provide a query: `/research [product name]`"}
+        
+    # Queue background processing so we don't timeout for Slack > 3 seconds
+    background_tasks.add_task(process_research, command_text, response_url)
+    
+    return {"text": f"Agent Research initialized: '{command_text}'. Processing in background..."}
 
 if __name__ == "__main__":
     import uvicorn
