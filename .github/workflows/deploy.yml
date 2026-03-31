@@ -32,10 +32,16 @@ jobs:
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --allow-unauthenticated \
-            --clear-command \
-            --clear-args \
             --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
             --max-instances=1
+
+      - name: Clear Persistent Overrides (Dispatcher)
+        run: |
+          gcloud run services update dispatcher \
+            --clear-command \
+            --clear-args \
+            --project=geminislackmulltiagentshop \
+            --region=us-central1
 
       - name: Deploy Researcher (ADK)
         run: |
