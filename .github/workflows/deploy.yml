@@ -50,7 +50,7 @@ jobs:
             --trace_to_cloud \
             --log_level=info \
             . \
-            -- --max-instances=5
+            -- --max-instances=5 --allow-unauthenticated
 
       - name: Deploy Shopper (ADK)
         run: |
@@ -62,4 +62,4 @@ jobs:
             --trace_to_cloud \
             --log_level=info \
             . \
-            -- --max-instances=5
+            -- --max-instances=5 --allow-unauthenticated
