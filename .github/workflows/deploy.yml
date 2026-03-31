@@ -10,10 +10,6 @@ on:
 
 jobs:
   deploy:
-    permissions:
-      contents: 'read'
-      id-token: 'write'
-
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -22,8 +18,7 @@ jobs:
       - name: Auth to Google Cloud
         uses: google-github-actions/auth@v2
         with:
-          workload_identity_provider: projects/372758856412/locations/global/workloadIdentityPools/github-pool/providers/github-provider
-          service_account: github-actions-deployer@geminislackmulltiagentshop.iam.gserviceaccount.com
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
@@ -32,16 +27,18 @@ jobs:
         run: |
           gcloud run deploy dispatcher \
             --source . \
-            --project=geminislackmulltiagentshop \
+            --command "python src/dispatcher.py" \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
             --region=us-central1 \
             --allow-unauthenticated \
-            --quiet
+            --max-instances=5
 
       - name: Deploy Researcher (ADK)
         run: |
           pip install google-adk
           adk deploy cloud_run \
-            --project=geminislackmulltiagentshop \
+            --project=${{ secrets.GCP_PROJECT_ID }} \
             --region=us-central1 \
             --trace_to_cloud \
-            ./src/researcher.py
+            ./src/researcher.py \
+            -- --max-instances=5

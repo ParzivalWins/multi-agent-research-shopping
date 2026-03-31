@@ -87,3 +87,9 @@ A specific site structure that breaks the Apify/Researcher logic.
 A "Token Spike" cause (e.g., "The Shopper agent was re-sending the entire history on every poll").
 
 A GCP configuration that caused a deployment timeout.
+
+## 2026-03-30 - [Optimization] Researcher Context Caching & Guardrails
+Learning: The researcher agent lacked ContextCacheConfig, which led to excessive token costs for static context such as scraping SOPs. In addition, the Cloud Run deployment for the ADK agent did not have an explicit instance limit, which could cause recursive billing issues.
+
+Action:
+I implemented `ContextCacheConfig` in the Researcher app definition with a `min_tokens` threshold of 2048 and a 30-minute TTL. I also updated the `deploy.yml` workflow to ensure the Researcher Cloud Run service has a `max-instances: 5` guardrail.
