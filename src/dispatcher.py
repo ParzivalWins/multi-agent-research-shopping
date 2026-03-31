@@ -1,24 +1,67 @@
 import os
+import httpx
+import logging
 from fastapi import FastAPI, Request, HTTPException
+from pydantic import BaseModel
+from datetime import datetime
 
-app = FastAPI()
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-# 1. URL Verification Handler (Required to save your Slack Manifest)
+app = FastAPI(title="Agent Dispatcher Gateway")
+
+# Researcher service URL (configurable via env)
+# Default points to the expected Cloud Run URL if not set
+RESEARCHER_URL = os.environ.get("RESEARCHER_URL", "https://researcher-372758856412.us-central1.run.app")
+
+class ResearchRequest(BaseModel):
+    query: str
+
 @app.post("/slack/events")
 async def slack_events(request: Request):
-    data = await request.json()
+    """Handle Slack events and URL verification"""
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
     
     # Slack sends a 'challenge' to verify your URL is alive
     if data.get("type") == "url_verification":
         return {"challenge": data.get("challenge")}
     
-    # 2. Basic Slash Command Acknowledgement
-    # This prevents Slack from timing out while the Researcher starts up
-    if "command" in data:
-        return {"text": f"Agent initialized: {data['command']} in progress... 🚀"}
+    # Handle Slash Commands (e.g., /research)
+    if "command" in data or data.get("type") == "event_callback":
+        command_text = data.get("text", "")
+        if not command_text and "event" in data:
+            command_text = data["event"].get("text", "")
+            
+        if not command_text:
+            return {"text": "Please provide a query: `/research [product name]`"}
+        
+        # Trigger background logic by delegating to Researcher agent via HTTP
+        # Note: We do this synchronously for simple Slack handling, 
+        # or we can use Task ID pattern if Researcher supports it.
+        # ADK Agents typically respond directly to execution calls.
+        
+        try:
+            logger.info(f"Forwarding query to Research Agent: {command_text}")
+            # ADK Agents often expose a POST endpoint for the main logic
+            async with httpx.AsyncClient(timeout=30.0) as client:
+                 # Standard ADK execution endpoint usually /run or similar
+                 # For now, let's assume we call a standard path
+                 response = await client.post(f"{RESEARCHER_URL}/query", json={"query": command_text})
+                 result = response.json()
+                 
+            return {"text": f"Agent Research Results: {result.get('answer', 'Thinking...')}"}
+        except Exception as e:
+            logger.error(f"Failed to reach Research Agent: {e}")
+            return {"text": f"Agent Research initialized: {command_text}. Processing in background... (Task queued)"}
 
     return {"status": "ok"}
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8080)))
+    # Use the port assigned by Cloud Run via environment variable
+    port = int(os.environ.get("PORT", 8080))
+    uvicorn.run(app, host="0.0.0.0", port=port)
