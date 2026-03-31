@@ -25,13 +25,6 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Reset Sticky Metadata
-        run: |
-          gcloud run services update dispatcher \
-            --clear-command \
-            --project=geminislackmulltiagentshop \
-            --region=us-central1 || true
-
       - name: Deploy Dispatcher (FastAPI)
         run: |
           gcloud run deploy dispatcher \
@@ -39,6 +32,8 @@ jobs:
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --allow-unauthenticated \
+            --clear-command \
+            --clear-args \
             --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
             --max-instances=1
 
