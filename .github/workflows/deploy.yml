@@ -45,8 +45,11 @@ jobs:
           adk deploy cloud_run \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
+            --service_name=researcher \
+            --app_name=src.researcher \
             --trace_to_cloud \
-            ./src/researcher.py \
+            --log-level=info \
+            . \
             -- --max-instances=5
 
       - name: Deploy Shopper (ADK)
@@ -54,6 +57,9 @@ jobs:
           adk deploy cloud_run \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
+            --service_name=shopper \
+            --app_name=src.shopper \
             --trace_to_cloud \
-            ./src/shopper.py \
+            --log-level=info \
+            . \
             -- --max-instances=5
