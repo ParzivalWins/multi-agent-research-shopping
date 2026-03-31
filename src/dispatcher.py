@@ -11,9 +11,9 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Agent Dispatcher Gateway")
 
-# Researcher service URL (configurable via env)
-# Default points to the expected Cloud Run URL if not set
+# Configurable env vars
 RESEARCHER_URL = os.environ.get("RESEARCHER_URL", "https://researcher-372758856412.us-central1.run.app")
+SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN") or os.environ.get("SLACK_BOT_USER_AUTH_TOKEN")
 
 class ResearchRequest(BaseModel):
     query: str
