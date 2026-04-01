@@ -51,7 +51,7 @@ jobs:
             --trace_to_cloud \
             --log_level=info \
             . \
-            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
 
       - name: Deploy Shopper (ADK)
         run: |
@@ -65,4 +65,4 @@ jobs:
             -- --max-instances=5 --memory=256Mi
             --log_level=info \
             . \
-            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
