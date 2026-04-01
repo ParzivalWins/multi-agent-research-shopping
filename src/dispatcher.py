@@ -28,7 +28,7 @@ async def process_research(command_text: str, response_url: str):
             # Different ADK apps might use /run or /query, we try both or the default ADK logic
             payload = {
                 "message": command_text,
-                "appName": "dispatcher",
+                "appName": "src.researcher",
                 "sessionId": "slack-session",
                 "userId": "slack-user"
             }
