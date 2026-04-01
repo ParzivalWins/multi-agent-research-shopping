@@ -61,6 +61,8 @@ jobs:
             --service_name=shopper \
             --app_name=src.shopper \
             --trace_to_cloud \
+            ./src/shopper.py \
+            -- --max-instances=5 --memory=256Mi
             --log_level=info \
             . \
             -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
