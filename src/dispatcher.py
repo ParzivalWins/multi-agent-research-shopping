@@ -26,9 +26,16 @@ async def process_research(command_text: str, response_url: str):
         async with httpx.AsyncClient(timeout=60.0) as client:
             # Provide input to researcher
             # Different ADK apps might use /run or /query, we try both or the default ADK logic
-            response = await client.post(f"{RESEARCHER_URL}/run", json={"message": command_text})
+            payload = {
+                "message": command_text,
+                "appName": "dispatcher",
+                "sessionId": "slack-session",
+                "userId": "slack-user"
+            }
+            response = await client.post(f"{RESEARCHER_URL}/run", json=payload)
             if response.status_code == 404:
-                response = await client.post(f"{RESEARCHER_URL}/query", json={"query": command_text})
+                payload["query"] = command_text
+                response = await client.post(f"{RESEARCHER_URL}/query", json=payload)
             
             result = response.json()
             text_result = f"Agent Research Results:\n```{result}```"
