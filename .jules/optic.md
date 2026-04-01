@@ -93,3 +93,9 @@ Learning: The researcher agent lacked ContextCacheConfig, which led to excessive
 
 Action:
 I implemented `ContextCacheConfig` in the Researcher app definition with a `min_tokens` threshold of 2048 and a 30-minute TTL. I also updated the `deploy.yml` workflow to ensure the Researcher Cloud Run service has a `max-instances: 5` guardrail.
+
+## 2026-03-31 - [Optimization] Cloud Run Memory Tuning
+Learning: The lightweight Python agents were over-provisioned with the default Cloud Run memory allocation. Since the agents are relatively small and don't load massive models into memory, this over-provisioning caused unnecessary idle costs on GCP.
+
+Action:
+I added `--memory=256Mi` to the deployment commands in `.github/workflows/deploy.yml` for the Dispatcher, Researcher, and Shopper apps. This will actively reduce GCP spend and keep us safely within our budget.
