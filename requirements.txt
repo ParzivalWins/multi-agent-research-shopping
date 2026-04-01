@@ -7,3 +7,5 @@ pydantic-settings
 python-dotenv
 httpx
 google-adk
+python-multipart
+apify-client

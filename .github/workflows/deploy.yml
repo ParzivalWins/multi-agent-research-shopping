@@ -46,15 +46,23 @@ jobs:
           adk deploy cloud_run \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
+            --service_name=researcher \
+            --app_name=src.researcher \
             --trace_to_cloud \
-            ./src/researcher.py \
-            -- --max-instances=5 --memory=256Mi
+            --log_level=info \
+            . \
+            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
 
       - name: Deploy Shopper (ADK)
         run: |
           adk deploy cloud_run \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
+            --service_name=shopper \
+            --app_name=src.shopper \
             --trace_to_cloud \
             ./src/shopper.py \
             -- --max-instances=5 --memory=256Mi
+            --log_level=info \
+            . \
+            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
