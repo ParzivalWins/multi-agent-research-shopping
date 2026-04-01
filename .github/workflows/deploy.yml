@@ -36,7 +36,8 @@ jobs:
             --command="" \
             --args="" \
             --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
-            --max-instances=1
+            --max-instances=1 \
+            --memory=256Mi
 
 
       - name: Deploy Researcher (ADK)
@@ -50,7 +51,7 @@ jobs:
             --trace_to_cloud \
             --log_level=info \
             . \
-            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
 
       - name: Deploy Shopper (ADK)
         run: |
@@ -62,4 +63,4 @@ jobs:
             --trace_to_cloud \
             --log_level=info \
             . \
-            -- --max-instances=5 --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
