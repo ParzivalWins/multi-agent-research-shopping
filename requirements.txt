@@ -6,3 +6,6 @@ pydantic
 pydantic-settings
 python-dotenv
 httpx
+playwright
+google-genai
+google-adk

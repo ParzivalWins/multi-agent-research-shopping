@@ -93,3 +93,9 @@ Learning: The researcher agent lacked ContextCacheConfig, which led to excessive
 
 Action:
 I implemented `ContextCacheConfig` in the Researcher app definition with a `min_tokens` threshold of 2048 and a 30-minute TTL. I also updated the `deploy.yml` workflow to ensure the Researcher Cloud Run service has a `max-instances: 5` guardrail.
+
+## 2026-04-01 - [Architecture] Introduction of Visual Researcher Agent
+Learning: The Apify-based researcher was limited to structured DOM parsing, which can break on highly dynamic sites. We needed a fallback or alternative that could "see" the page as a user does to assess reputation and product details.
+
+Action:
+I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
