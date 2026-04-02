@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY . .
 
 # Set environment variables
 ENV PORT 8080
-ENV PYTHONPATH /app
+ENV PYTHONPATH .
 
 # Run the application
 CMD ["python", "-m", "src.dispatcher"]

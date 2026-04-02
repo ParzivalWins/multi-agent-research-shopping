@@ -30,7 +30,7 @@ async def process_research(command_text: str, response_url: str):
             # Different ADK apps might use /run or /query, we try both or the default ADK logic
             payload = {
                 "message": command_text,
-                "appName": "researcher",
+                "appName": "researcher_agent",
                 "sessionId": "slack-session",
                 "userId": "slack-user"
             }
@@ -65,7 +65,7 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
         async with httpx.AsyncClient(timeout=30.0) as client:
             payload = {
                 "message": f"Start tracking {url} for channel {channel_id}",
-                "appName": "shopper",
+                "appName": "shopper_agent",
                 "sessionId": f"slack-session-{channel_id}",
                 "userId": "slack-user"
             }
@@ -125,7 +125,7 @@ async def trigger_daily_shopper(background_tasks: BackgroundTasks):
             async with httpx.AsyncClient(timeout=120.0) as shopper_client:
                 payload = {
                     "message": "Check prices",
-                    "appName": "shopper",
+                    "appName": "shopper_agent",
                     "sessionId": "system-daily-check",
                     "userId": "system"
                 }
@@ -220,7 +220,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                         async with httpx.AsyncClient(timeout=15.0) as shopper_client:
                             shopper_request = {
                                 "message": f"Stop tracking {url_to_stop}",
-                                "appName": "shopper",
+                                "appName": "shopper_agent",
                                 "sessionId": "slack-interaction",
                                 "userId": "slack-user"
                             }
@@ -253,7 +253,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                         async with httpx.AsyncClient(timeout=15.0) as shopper_client:
                             shopper_request = {
                                 "message": f"Stop tracking {url_to_stop}",
-                                "appName": "shopper",
+                                "appName": "shopper_agent",
                                 "sessionId": "slack-interaction",
                                 "userId": "slack-user"
                             }
