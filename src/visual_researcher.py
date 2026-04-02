@@ -77,9 +77,9 @@ def perform_visual_research(query: str):
             logger.warning("No URLs found from search grounding.")
             return {"status": "error", "message": "No URLs found to analyze."}
 
-    except Exception as e:
-        logger.error(f"Search grounding failed: {e}")
-        return {"status": "error", "message": f"Search failed: {e}"}
+    except Exception:
+        logger.exception("Search grounding failed during Gemini search")
+        return {"status": "error", "message": "Search failed while retrieving product information."}
 
     results = []
 
