@@ -45,18 +45,8 @@ def perform_visual_research(query: str):
     2.5 Flash for visual analysis.
     """
     logger.info(f"Starting visual research for: {query}")
+    client = genai.Client()
 
-    api_key = getattr(settings, "GEMINI_API_KEY", None)
-    if not api_key:
-        logger.error(
-            "GEMINI_API_KEY is not configured. "
-            "Set settings.GEMINI_API_KEY or configure Vertex AI project/location before running visual research."
-        )
-        raise RuntimeError(
-            "Gemini API key is not configured. Cannot initialize genai.Client for visual research."
-        )
-
-    client = genai.Client(api_key=api_key)
     # Step 1: Search using Gemini's native Search Grounding to find relevant URLs
     try:
         search_prompt = f"Find the official product pages and relevant reviews for: {query}. Provide only a list of URLs."
@@ -77,9 +67,9 @@ def perform_visual_research(query: str):
             logger.warning("No URLs found from search grounding.")
             return {"status": "error", "message": "No URLs found to analyze."}
 
-    except Exception:
-        logger.exception("Search grounding failed during Gemini search")
-        return {"status": "error", "message": "Search failed while retrieving product information."}
+    except Exception as e:
+        logger.error(f"Search grounding failed: {e}")
+        return {"status": "error", "message": f"Search failed: {e}"}
 
     results = []
 
@@ -91,16 +81,12 @@ def perform_visual_research(query: str):
         # Step 2: Use Playwright to take a screenshot
         try:
             with sync_playwright() as p:
-                browser = None
-                try:
-                    browser = p.chromium.launch(headless=True)
-                    page = browser.new_page()
-                    page.goto(url, wait_until="networkidle", timeout=30000)
-                    page.screenshot(path=screenshot_path, full_page=True)
-                    logger.info(f"Screenshot taken for {url} at {screenshot_path}")
-                finally:
-                    if browser is not None:
-                        browser.close()
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_page()
+                page.goto(url, wait_until="networkidle", timeout=30000)
+                page.screenshot(path=screenshot_path, full_page=True)
+                browser.close()
+            logger.info(f"Screenshot taken for {url} at {screenshot_path}")
         except Exception as e:
             logger.error(f"SCRAPE_FAILURE for {url}: {e}")
             continue
