@@ -53,6 +53,7 @@ async def process_research(command_text: str, response_url: str):
             logger.error(f"Failed to push result to response_url: {e}")
 
 
+
 async def process_shopper_tracking(command_text: str, channel_id: str, response_url: str):
     logger.info(f"Background task: Starting Amazon Shopper Tracking for {command_text} in {channel_id}")
     try:
@@ -197,6 +198,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
     """Handle Slack events and URL verification"""
     content_type = request.headers.get("content-type", "")
 
+
     if "application/json" in content_type:
         try:
             data = await request.json()
@@ -239,7 +241,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
         # Form encoded Slash Command
         form_data = await request.form()
         data = dict(form_data)
-        
+
         # Check if it's an interactive payload URL encoded
         import json
         if "payload" in data:

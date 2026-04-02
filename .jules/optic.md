@@ -94,11 +94,6 @@ Learning: The researcher agent lacked ContextCacheConfig, which led to excessive
 Action:
 I implemented `ContextCacheConfig` in the Researcher app definition with a `min_tokens` threshold of 2048 and a 30-minute TTL. I also updated the `deploy.yml` workflow to ensure the Researcher Cloud Run service has a `max-instances: 5` guardrail.
 
-## 2026-04-01 - [Architecture] Introduction of Visual Researcher Agent
-Learning: The Apify-based researcher was limited to structured DOM parsing, which can break on highly dynamic sites. We needed a fallback or alternative that could "see" the page as a user does to assess reputation and product details.
-
-Action:
-I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
 # Optic Architectural Journal
 
 - **Date:** $(date +%Y-%m-%d)
@@ -109,3 +104,15 @@ I architected a `VisualResearcherAgent` using Playwright for taking full-page sc
   - Google Cloud Scheduler is configured to hit a webhook on the Dispatcher, which then proxies a `Check prices` request to the Shopper Agent's `/run` endpoint.
   - Removed outdated Celery worker dependencies from Procfile in favor of native ADK handling.
   - Verified `SLACK_BOT_TOKEN` usage in the GitHub action workflow matches expected repo secrets.
+
+## 2026-03-31 - [Optimization] Cloud Run Memory Tuning
+Learning: The lightweight Python agents were over-provisioned with the default Cloud Run memory allocation. Since the agents are relatively small and don't load massive models into memory, this over-provisioning caused unnecessary idle costs on GCP.
+
+Action:
+I added `--memory=256Mi` to the deployment commands in `.github/workflows/deploy.yml` for the Dispatcher, Researcher, and Shopper apps. This will actively reduce GCP spend and keep us safely within our budget.
+
+## 2026-04-01 - [Architecture] Introduction of Visual Researcher Agent
+Learning: The Apify-based researcher was limited to structured DOM parsing, which can break on highly dynamic sites. We needed a fallback or alternative that could "see" the page as a user does to assess reputation and product details.
+
+Action:
+I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
