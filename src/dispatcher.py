@@ -30,7 +30,7 @@ async def process_research(command_text: str, response_url: str):
             # Different ADK apps might use /run or /query, we try both or the default ADK logic
             payload = {
                 "message": command_text,
-                "appName": "src.researcher",
+                "appName": "researcher",
                 "sessionId": "slack-session",
                 "userId": "slack-user"
             }
@@ -272,7 +272,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
         channel_id = data.get("channel_id", "")
 
     # Handle /Amazon-Shopper explicitly
-    if command_name == "/Amazon-Shopper":
+    if command_name.lower() in ["/amazon-shopper"]:
         if not command_text:
              return {"text": "Please provide an Amazon product URL: `/Amazon-Shopper [url]`"}
         background_tasks.add_task(process_shopper_tracking, command_text, channel_id, response_url)
