@@ -35,7 +35,7 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
             --max-instances=1 \
             --memory=256Mi
 
@@ -61,8 +61,19 @@ jobs:
             --service_name=shopper \
             --app_name=src.shopper \
             --trace_to_cloud \
-            ./src/shopper.py \
-            -- --max-instances=5 --memory=256Mi
             --log_level=info \
             . \
             -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+
+      - name: Create Cloud Scheduler Job for Daily Checks
+        run: |
+          gcloud scheduler jobs create http daily-amazon-shopper \
+            --schedule="0 9 * * *" \
+            --uri="$(gcloud run services describe dispatcher --region us-central1 --format 'value(status.url)')/trigger/daily-shopper" \
+            --http-method=POST \
+            --location=us-central1 \
+            || gcloud scheduler jobs update http daily-amazon-shopper \
+            --schedule="0 9 * * *" \
+            --uri="$(gcloud run services describe dispatcher --region us-central1 --format 'value(status.url)')/trigger/daily-shopper" \
+            --http-method=POST \
+            --location=us-central1

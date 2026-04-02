@@ -13,7 +13,12 @@ This project uses the Google ADK (Agent Development Kit) to orchestrate a resear
    - Tooling: Apify (Web Scraper).
    - LLM: Gemini 1.5 Flash (Primary) / Gemini 1.5 Pro (Deep Analysis).
 
-3. **Shopper Agent:**
+3. **Visual Researcher Agent:**
+   - Role: Product discovery and visual reputation analysis via screenshots.
+   - Tooling: Gemini Search Grounding (Site discovery), Playwright (Web Screenshots).
+   - LLM: Gemini 2.5 Flash (Multi-modal visual analysis).
+
+4. **Shopper Agent:**
    - Role: Price monitoring and deal detection.
    - Task: Maintains state of target prices and polls vendor sites.
 

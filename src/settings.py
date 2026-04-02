@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     SLACK_SIGNING_SECRET: Optional[str] = Field(None, env="SLACK_SIGNING_SECRET")
     APIFY_API_TOKEN: Optional[str] = Field(None, env="APIFY_API_TOKEN")
     GOOGLE_CLOUD_PROJECT: str = Field("geminislackmulltiagentshop", env="GOOGLE_CLOUD_PROJECT")
+    GEMINI_API_KEY: Optional[str] = Field(None, env="GEMINI_API_KEY")
     
     # Celery / Redis
     # Cloud Run doesn't have localhost Redis. In production, provide REDIS_URL via env.

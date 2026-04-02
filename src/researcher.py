@@ -27,10 +27,10 @@ def apify_product_search(query: str) -> str:
         if not token:
             logger.error("SCRAPE_FAILURE: Missing APIFY_PAT configuration.")
             return "Failed: Missing Apify token."
-            
+
         client = ApifyClient(token)
         logger.info(f"Launching apify/google-search-scraper for query: {query}")
-        
+
         # We query the universal search tool
         run_input = {
             "queries": f"{query} reviews specific product",
@@ -38,13 +38,13 @@ def apify_product_search(query: str) -> str:
             "maxPagesPerQuery": 1
         }
         run = client.actor("apify/google-search-scraper").call(run_input=run_input)
-        
+
         results = []
         for item in client.dataset(run["defaultDatasetId"]).iterate_items():
             results.append(f"Title: {item.get('title')}\nDescription: {item.get('description')}\nURL: {item.get('url')}")
-            
+
         return "\n\n".join(results) if results else "No solid scraping results found."
-        
+
     except Exception as e:
         # Rule check: Explicit "Site Structure Changes" log phrase handling
         logger.error(f"SCRAPE_FAILURE: Executing scraper. Site Structure Changes or API error: {e}")
