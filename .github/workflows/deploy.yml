@@ -47,7 +47,7 @@ jobs:
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --service_name=researcher \
-            --app_name=src.researcher \
+            --app_name=researcher \
             --trace_to_cloud \
             --log_level=info \
             . \
@@ -59,7 +59,7 @@ jobs:
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
             --service_name=shopper \
-            --app_name=src.shopper \
+            --app_name=shopper \
             --trace_to_cloud \
             --log_level=info \
             . \
