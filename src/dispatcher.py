@@ -216,13 +216,13 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
                         async with httpx.AsyncClient(timeout=15.0) as shopper_client:
-                            payload = {
+                            shopper_request = {
                                 "message": f"Stop tracking {url_to_stop}",
                                 "appName": "shopper",
                                 "sessionId": "slack-interaction",
                                 "userId": "slack-user"
                             }
-                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=payload)
+                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=shopper_request)
                             result_msg = res.json() if res.status_code == 200 else "Failed to stop tracking."
 
                         response_url = payload.get("response_url")
@@ -249,13 +249,13 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
                         async with httpx.AsyncClient(timeout=15.0) as shopper_client:
-                            payload = {
+                            shopper_request = {
                                 "message": f"Stop tracking {url_to_stop}",
                                 "appName": "shopper",
                                 "sessionId": "slack-interaction",
                                 "userId": "slack-user"
                             }
-                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=payload)
+                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=shopper_request)
                             result_msg = res.json() if res.status_code == 200 else "Failed to stop tracking."
 
                         response_url = payload.get("response_url")
