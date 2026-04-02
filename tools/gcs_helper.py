@@ -4,7 +4,6 @@ import logging
 from typing import Dict, Any, Optional
 
 from google.cloud import storage
-from google.cloud.exceptions import NotFound
 
 logger = logging.getLogger(__name__)
 
