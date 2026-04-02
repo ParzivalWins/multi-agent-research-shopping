@@ -6,6 +6,9 @@ pydantic
 pydantic-settings
 python-dotenv
 httpx
+playwright
+google-genai
+google-adk
 google-adk
 python-multipart
 apify-client
