@@ -11,16 +11,21 @@ This project uses the Google ADK (Agent Development Kit) to orchestrate a resear
 2. **Researcher Agent:**
    - Role: Product discovery and reputation analysis.
    - Tooling: Apify (Web Scraper).
+   - Logic: `src/researcher.py`
+   - Entry Point: `researcher/agent.py`
    - LLM: Gemini 1.5 Flash (Primary) / Gemini 1.5 Pro (Deep Analysis).
 
 3. **Visual Researcher Agent:**
    - Role: Product discovery and visual reputation analysis via screenshots.
    - Tooling: Gemini Search Grounding (Site discovery), Playwright (Web Screenshots).
+   - Logic: `src/visual_researcher.py`
    - LLM: Gemini 2.5 Flash (Multi-modal visual analysis).
 
 4. **Shopper Agent:**
    - Role: Price monitoring and deal detection.
    - Task: Maintains state of target prices and polls vendor sites.
+   - Logic: `src/shopper.py`
+   - Entry Point: `shopper/agent.py`
 
 ## Coding Standards for Jules & Antigravity
 - All agents must inherit from the `adk.BaseAgent` class.
