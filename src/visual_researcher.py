@@ -1,13 +1,16 @@
 import os
+import re
 import uuid
-import base64
 import logging
+import ipaddress
+from urllib.parse import urlparse
 from celery import Celery
 from playwright.sync_api import sync_playwright
 from google import genai
 from google.genai import types
 
 from src.settings import settings
+from src.researcher import BaseAgent
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -19,15 +22,31 @@ celery_app = Celery(
     backend=settings.REDIS_URL
 )
 
-# Mock google.adk module if it doesn't exist
-try:
-    from google.adk import Agent as BaseAgent
-except ImportError:
-    class BaseAgent:
-        """Base class for all agents as per AGENTS.md"""
-        def __init__(self, name: str):
-            self.name = name
-            logger.info(f"Initialized agent: {self.name}")
+_URL_PATTERN = re.compile(r'https?://[^\s,)>"\']+')
+
+
+def _is_safe_url(url: str) -> bool:
+    """Return True only for HTTPS URLs pointing to public hosts (SSRF guard)."""
+    try:
+        parsed = urlparse(url)
+        if parsed.scheme != "https":
+            return False
+        hostname = parsed.hostname
+        if not hostname:
+            return False
+        try:
+            addr = ipaddress.ip_address(hostname)
+            if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved:
+                return False
+        except ValueError:
+            # hostname is a domain name; block well-known internal names
+            blocked = {"localhost", "metadata.google.internal", "169.254.169.254"}
+            if hostname.lower() in blocked:
+                return False
+        return True
+    except Exception:
+        return False
+
 
 class VisualResearcherAgent(BaseAgent):
     def __init__(self):
@@ -58,18 +77,25 @@ def perform_visual_research(query: str):
             )
         )
 
-        # Extract URLs from the response (simple extraction logic)
+        # Extract, normalize, and validate URLs from the response
         text_response = response.text
-        urls = [word for word in text_response.split() if word.startswith('http://') or word.startswith('https://')]
+        raw_urls = _URL_PATTERN.findall(text_response)
+        seen = set()
+        urls = []
+        for u in raw_urls:
+            u = u.rstrip(".,);>\"'")
+            if u not in seen and _is_safe_url(u):
+                seen.add(u)
+                urls.append(u)
         logger.info(f"Discovered URLs via Search Grounding: {urls}")
 
         if not urls:
             logger.warning("No URLs found from search grounding.")
             return {"status": "error", "message": "No URLs found to analyze."}
 
-    except Exception as e:
-        logger.error(f"Search grounding failed: {e}")
-        return {"status": "error", "message": f"Search failed: {e}"}
+    except Exception:
+        logger.exception("Search grounding failed during Gemini search")
+        return {"status": "error", "message": "Search failed while retrieving product information."}
 
     results = []
 
@@ -78,49 +104,53 @@ def perform_visual_research(query: str):
         logger.info(f"Processing URL: {url}")
         screenshot_path = f"/tmp/screenshot_{uuid.uuid4().hex}.png"
 
-        # Step 2: Use Playwright to take a screenshot
         try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                page = browser.new_page()
-                page.goto(url, wait_until="networkidle", timeout=30000)
-                page.screenshot(path=screenshot_path, full_page=True)
-                browser.close()
-            logger.info(f"Screenshot taken for {url} at {screenshot_path}")
-        except Exception as e:
-            logger.error(f"SCRAPE_FAILURE for {url}: {e}")
-            continue
+            # Step 2: Use Playwright to take a screenshot
+            try:
+                with sync_playwright() as p:
+                    browser = None
+                    try:
+                        browser = p.chromium.launch(headless=True)
+                        page = browser.new_page()
+                        page.goto(url, wait_until="networkidle", timeout=30000)
+                        page.screenshot(path=screenshot_path, full_page=True)
+                        logger.info(f"Screenshot taken for {url} at {screenshot_path}")
+                    finally:
+                        if browser is not None:
+                            browser.close()
+            except Exception:
+                logger.exception(f"SCRAPE_FAILURE navigating to {url}")
+                continue
 
-        # Step 3: Analyze the screenshot with Gemini 2.5 Flash
-        try:
-            # Read image as base64
-            with open(screenshot_path, "rb") as image_file:
-                image_data = image_file.read()
+            # Step 3: Analyze the screenshot with Gemini 2.5 Flash
+            try:
+                with open(screenshot_path, "rb") as image_file:
+                    image_data = image_file.read()
 
-            analysis_prompt = (
-                f"Analyze this screenshot of a product page or review for '{query}'. "
-                "Extract key product information, price, features, and overall reputation/sentiment "
-                "if visible."
-            )
+                analysis_prompt = (
+                    f"Analyze this screenshot of a product page or review for '{query}'. "
+                    "Extract key product information, price, features, and overall reputation/sentiment "
+                    "if visible."
+                )
 
-            vision_response = client.models.generate_content(
-                model='gemini-2.5-flash',
-                contents=[
-                    types.Part.from_bytes(data=image_data, mime_type="image/png"),
-                    analysis_prompt
-                ]
-            )
+                vision_response = client.models.generate_content(
+                    model='gemini-2.5-flash',
+                    contents=[
+                        types.Part.from_bytes(data=image_data, mime_type="image/png"),
+                        analysis_prompt
+                    ]
+                )
 
-            results.append({
-                "url": url,
-                "analysis": vision_response.text
-            })
+                results.append({
+                    "url": url,
+                    "analysis": vision_response.text
+                })
 
-        except Exception as e:
-            logger.error(f"Vision analysis failed for {url}: {e}")
+            except Exception:
+                logger.exception(f"Vision analysis failed for {url}")
 
         finally:
-            # Step 4: Ephemeral storage cleanup
+            # Step 4: Ephemeral storage cleanup - always remove temp file
             if os.path.exists(screenshot_path):
                 os.remove(screenshot_path)
                 logger.info(f"Cleaned up ephemeral screenshot: {screenshot_path}")
