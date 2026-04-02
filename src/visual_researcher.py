@@ -45,8 +45,18 @@ def perform_visual_research(query: str):
     2.5 Flash for visual analysis.
     """
     logger.info(f"Starting visual research for: {query}")
-    client = genai.Client()
 
+    api_key = getattr(settings, "GEMINI_API_KEY", None)
+    if not api_key:
+        logger.error(
+            "GEMINI_API_KEY is not configured. "
+            "Set settings.GEMINI_API_KEY or configure Vertex AI project/location before running visual research."
+        )
+        raise RuntimeError(
+            "Gemini API key is not configured. Cannot initialize genai.Client for visual research."
+        )
+
+    client = genai.Client(api_key=api_key)
     # Step 1: Search using Gemini's native Search Grounding to find relevant URLs
     try:
         search_prompt = f"Find the official product pages and relevant reviews for: {query}. Provide only a list of URLs."
