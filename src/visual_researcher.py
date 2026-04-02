@@ -91,12 +91,16 @@ def perform_visual_research(query: str):
         # Step 2: Use Playwright to take a screenshot
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
-                page = browser.new_page()
-                page.goto(url, wait_until="networkidle", timeout=30000)
-                page.screenshot(path=screenshot_path, full_page=True)
-                browser.close()
-            logger.info(f"Screenshot taken for {url} at {screenshot_path}")
+                browser = None
+                try:
+                    browser = p.chromium.launch(headless=True)
+                    page = browser.new_page()
+                    page.goto(url, wait_until="networkidle", timeout=30000)
+                    page.screenshot(path=screenshot_path, full_page=True)
+                    logger.info(f"Screenshot taken for {url} at {screenshot_path}")
+                finally:
+                    if browser is not None:
+                        browser.close()
         except Exception as e:
             logger.error(f"SCRAPE_FAILURE for {url}: {e}")
             continue
