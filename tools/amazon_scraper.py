@@ -32,8 +32,8 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[fl
         run = client.actor("scraply/amazon-product-scraper").call(run_input=run_input)
 
         if run is None or run.get("defaultDatasetId") is None:
-             logger.error("SCRAPE_FAILURE: Could not retrieve dataset ID from Apify run.")
-             return None
+            logger.error("SCRAPE_FAILURE: Could not retrieve dataset ID from Apify run.")
+            return None
 
         # Fetch results from the run's dataset
         dataset_items = client.dataset(run["defaultDatasetId"]).list_items().items

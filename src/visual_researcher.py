@@ -27,23 +27,69 @@ _URL_PATTERN = re.compile(r'https?://[^\s,)>"\']+')
 
 def _is_safe_url(url: str) -> bool:
     """Return True only for HTTPS URLs pointing to public hosts (SSRF guard)."""
+    import socket
+
     try:
         parsed = urlparse(url)
+        # Enforce HTTPS to avoid downgrade attacks and mixed content.
         if parsed.scheme != "https":
             return False
+
         hostname = parsed.hostname
         if not hostname:
             return False
+
+        # First, handle literal IP addresses directly.
         try:
             addr = ipaddress.ip_address(hostname)
-            if addr.is_private or addr.is_loopback or addr.is_link_local or addr.is_reserved:
+            if (
+                addr.is_private
+                or addr.is_loopback
+                or addr.is_link_local
+                or addr.is_reserved
+                or addr.is_multicast
+                or addr.is_unspecified
+            ):
                 return False
+            return True
         except ValueError:
-            # hostname is a domain name; block well-known internal names
-            blocked = {"localhost", "metadata.google.internal", "169.254.169.254"}
-            if hostname.lower() in blocked:
+            # Not a literal IP; treat as a hostname and resolve via DNS.
+            blocked_hostnames = {
+                "localhost",
+                "metadata.google.internal",
+            }
+            if hostname.lower() in blocked_hostnames:
                 return False
-        return True
+
+            try:
+                addrinfo_list = socket.getaddrinfo(hostname, None)
+            except socket.gaierror:
+                # Failed to resolve hostname; treat as unsafe.
+                return False
+
+            if not addrinfo_list:
+                return False
+
+            for family, _type, _proto, _canonname, sockaddr in addrinfo_list:
+                ip_str = sockaddr[0]
+                try:
+                    resolved_ip = ipaddress.ip_address(ip_str)
+                except ValueError:
+                    # If we somehow get a non-IP here, be conservative.
+                    return False
+
+                if (
+                    resolved_ip.is_private
+                    or resolved_ip.is_loopback
+                    or resolved_ip.is_link_local
+                    or resolved_ip.is_reserved
+                    or resolved_ip.is_multicast
+                    or resolved_ip.is_unspecified
+                ):
+                    return False
+
+            # All resolved addresses appear to be public.
+            return True
     except Exception:
         return False
 
