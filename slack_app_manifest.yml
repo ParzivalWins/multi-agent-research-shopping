@@ -1,0 +1,36 @@
+display_information:
+  name: Agent Shop
+  description: Multi-agent researcher and shopping assistant
+  background_color: "#0a0a0a"
+features:
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: Agent Shop
+    always_online: true
+  slash_commands:
+    - command: /research
+      url: https://dispatcher-372758856412.us-central1.run.app/slack/events
+      description: Search online for product details, reputation, and pricing
+      usage_hint: "[product name]"
+      should_escape: false
+    - command: /amazon-shopper
+      url: https://dispatcher-372758856412.us-central1.run.app/slack/events
+      description: Track a product's price from a direct Amazon URL
+      usage_hint: "[amazon URL]"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - chat:write.public
+settings:
+  interactivity:
+    is_enabled: true
+    request_url: https://dispatcher-372758856412.us-central1.run.app/slack/events
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

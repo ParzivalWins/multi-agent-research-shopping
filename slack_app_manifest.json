@@ -1,0 +1,62 @@
+{
+    "display_information": {
+        "name": "Gemini Agent Shop",
+        "description": "Multi-agent orchestrator for research and shopping.",
+        "background_color": "#1A1A1A"
+    },
+    "features": {
+        "app_home": {
+            "home_tab_enabled": true,
+            "messages_tab_enabled": true,
+            "messages_tab_read_only_enabled": false
+        },
+        "bot_user": {
+            "display_name": "AgentDispatcher",
+            "always_online": true
+        },
+        "slash_commands": [
+            {
+                "command": "/research",
+                "url": "https://dispatcher-372758856412.us-central1.run.app/slack/events",
+                "description": "Trigger the Research Agent for a product.",
+                "usage_hint": "[product name]",
+                "should_escape": true
+            },
+            {
+                "command": "/amazon-shopper",
+                "url": "https://dispatcher-372758856412.us-central1.run.app/slack/events",
+                "description": "Track a product's price from a direct Amazon URL",
+                "usage_hint": "[amazon URL]",
+                "should_escape": true
+            }
+        ]
+    },
+    "oauth_config": {
+        "scopes": {
+            "bot": [
+                "incoming-webhook",
+                "commands",
+                "chat:write",
+                "app_mentions:read",
+                "metadata.message:read"
+            ]
+        },
+        "pkce_enabled": false
+    },
+    "settings": {
+        "event_subscriptions": {
+            "request_url": "https://dispatcher-372758856412.us-central1.run.app/slack/events",
+            "bot_events": [
+                "app_home_opened",
+                "app_mention"
+            ]
+        },
+        "interactivity": {
+            "is_enabled": true,
+            "request_url": "https://dispatcher-372758856412.us-central1.run.app/slack/events"
+        },
+        "org_deploy_enabled": false,
+        "socket_mode_enabled": false,
+        "token_rotation_enabled": false
+    }
+}
