@@ -9,3 +9,7 @@ httpx
 playwright
 google-genai
 google-adk
+google-adk
+python-multipart
+apify-client
+google-cloud-storage

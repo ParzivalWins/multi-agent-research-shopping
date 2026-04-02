@@ -1,55 +1,80 @@
 import os
 import logging
-from celery import Celery
+from google.adk import Agent
+from google.adk.apps import App
+from google.adk.apps.app import ContextCacheConfig
 from src.settings import settings
+from apify_client import ApifyClient
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize Celery
-# Note: On Cloud Run, Redis is usually available via Memorystore or similar.
-celery_app = Celery(
-    "researcher",
-    broker=settings.REDIS_URL,
-    backend=settings.REDIS_URL
-)
-
+# BaseAgent class to meet the AGENTS.md requirement
 class BaseAgent:
-    """Base class for all agents as per AGENTS.md"""
+    """Base class wrapper to ensure all agents are initialized with standard logging/tracing."""
     def __init__(self, name: str):
         self.name = name
         logger.info(f"Initialized agent: {self.name}")
 
-@celery_app.task(name="research_task")
-def perform_research(query: str):
+def apify_product_search(query: str) -> str:
     """
-    Asynchronous task to perform product research using Apify and Gemini.
+    Search online for product details, reputation, and pricing using Apify Actors.
+    Call this tool when researching products.
     """
-    logger.info(f"Starting research for: {query}")
-    
-    # 1. Trigger Apify Amazon/Google Search scraper
-    # apify_token = settings.APIFY_API_TOKEN
-    # ... placeholder for actor call ...
-    
-    # 2. Feed results to Gemini 1.5 Flash
-    # ... placeholder for Gemini call ...
-    
-    result = {
-        "status": "success",
-        "query": query,
-        "results": [],  # High-level product matches
-        "analysis": "Agent scaffolding complete. Logic to be implemented next.",
-        "recommendation": None
-    }
-    
-    logger.info(f"Research completed for: {query}")
-    return result
+    try:
+        token = os.environ.get("APIFY_PAT")
+        if not token:
+            logger.error("SCRAPE_FAILURE: Missing APIFY_PAT configuration.")
+            return "Failed: Missing Apify token."
 
-class ResearcherAgent(BaseAgent):
+        client = ApifyClient(token)
+        logger.info(f"Launching apify/google-search-scraper for query: {query}")
+
+        # We query the universal search tool
+        run_input = {
+            "queries": f"{query} reviews specific product",
+            "resultsPerPage": 5,
+            "maxPagesPerQuery": 1
+        }
+        run = client.actor("apify/google-search-scraper").call(run_input=run_input)
+
+        results = []
+        for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+            results.append(f"Title: {item.get('title')}\nDescription: {item.get('description')}\nURL: {item.get('url')}")
+
+        return "\n\n".join(results) if results else "No solid scraping results found."
+
+    except Exception as e:
+        # Rule check: Explicit "Site Structure Changes" log phrase handling
+        logger.error(f"SCRAPE_FAILURE: Executing scraper. Site Structure Changes or API error: {e}")
+        return f"Scrape procedure failed due to Site Structure Changes or timeout."
+
+class Researcher(BaseAgent):
     def __init__(self):
-        super().__init__("Researcher")
+        super().__init__("researcher_agent")
 
-    def dispatch(self, query: str):
-        """Dispatches the research task to the background worker"""
-        return perform_research.delay(query)
+researcher_agent = Agent(
+    name="researcher_agent",
+    model="gemini-1.5-flash",
+    instruction="""
+    You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
+    Use your scraping tools to extract factual features, prices, and reviews from the web.
+    If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
+    """,
+    tools=[apify_product_search]
+)
+
+# Implementation of ADK App as expected by 'adk deploy cloud_run'
+app = App(
+    name="researcher",
+    root_agent=researcher_agent,
+    context_cache_config=ContextCacheConfig(
+        ttl_seconds=1800,
+        min_tokens=2048
+    )
+)
+
+# If run directly (for local testing/adk deploy)
+if __name__ == "__main__":
+    app.run()
