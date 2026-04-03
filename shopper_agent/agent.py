@@ -1,0 +1,124 @@
+import os
+import json
+import logging
+from typing import Optional, Dict, Any
+from google.adk import Agent
+from apify_client import ApifyClient
+from google.cloud import storage
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+BUCKET_NAME = os.environ.get("SHOPPER_STATE_BUCKET", "geminislackmulltiagentshop-shopper-state")
+STATE_FILE = "shopper_state.json"
+
+
+def _get_price(url: str) -> Optional[float]:
+    token = os.environ.get("APIFY_PAT")
+    if not token:
+        return None
+    try:
+        client = ApifyClient(token)
+        run = client.actor("scraply/amazon-product-scraper").call(run_input={
+            "startUrls": [{"url": url}],
+            "currency": "USD",
+            "country": "US",
+            "proxyConfig": {"useApifyProxy": True},
+            "maxItems": 1,
+        })
+        if not run or not run.get("defaultDatasetId"):
+            return None
+        items = client.dataset(run["defaultDatasetId"]).list_items().items
+        if not items:
+            return None
+        price = items[0].get("price")
+        return float(price) if price is not None else None
+    except Exception as e:
+        logger.error(f"SCRAPE_FAILURE: {e}")
+        return None
+
+
+def _read_state() -> Dict[str, Any]:
+    try:
+        client = storage.Client()
+        bucket = client.bucket(BUCKET_NAME)
+        blob = bucket.blob(STATE_FILE)
+        if blob.exists():
+            return json.loads(blob.download_as_string())
+    except Exception as e:
+        logger.error(f"GCS read error: {e}")
+    return {}
+
+
+def _write_state(state: Dict[str, Any]) -> bool:
+    try:
+        client = storage.Client()
+        bucket = client.bucket(BUCKET_NAME)
+        bucket.blob(STATE_FILE).upload_from_string(
+            json.dumps(state, indent=2), content_type="application/json"
+        )
+        return True
+    except Exception as e:
+        logger.error(f"GCS write error: {e}")
+        return False
+
+
+def start_tracking(url: str, channel: str) -> str:
+    """Initiates price tracking for an Amazon product URL. Call when a user asks to track a product."""
+    logger.info(f"Starting tracking for: {url} in {channel}")
+    price = _get_price(url)
+    if price is None:
+        return f"Failed to retrieve the initial price for {url}. Please ensure it's a valid Amazon product URL."
+    state = _read_state()
+    state[url] = {"channel": channel, "price": price}
+    if _write_state(state):
+        return f"Now tracking {url}. Current price: ${price:.2f}. I will alert this channel if the price changes."
+    return f"Failed to save tracking state for {url}."
+
+
+def stop_tracking(url: str) -> str:
+    """Stops tracking an Amazon product. Call when a user asks to stop tracking."""
+    state = _read_state()
+    if url in state:
+        del state[url]
+        if _write_state(state):
+            return f"Successfully stopped tracking {url}."
+    return f"Stopped tracking {url} (was not being tracked)."
+
+
+def check_prices() -> str:
+    """Checks all tracked products for price changes. Returns a JSON list of alerts."""
+    state = _read_state()
+    logger.info(f"Checking prices for {len(state)} tracked products.")
+    alerts = []
+    for url, data in state.items():
+        channel = data.get("channel")
+        saved_price = data.get("price")
+        current_price = _get_price(url)
+        if current_price is None:
+            logger.warning(f"Could not retrieve price for {url}. Skipping.")
+            continue
+        if current_price != saved_price:
+            direction = "dropped" if current_price < saved_price else "increased"
+            diff = abs(current_price - saved_price)
+            alerts.append({
+                "channel": channel,
+                "url": url,
+                "message": f"Price Alert! {url} has {direction} by ${diff:.2f}. Was: ${saved_price:.2f}, Now: ${current_price:.2f}.",
+            })
+            state[url]["price"] = current_price
+    if alerts:
+        _write_state(state)
+    return json.dumps(alerts)
+
+
+root_agent = Agent(
+    name="shopper_agent",
+    model="gemini-2.0-flash",
+    instruction=(
+        "You are a Shopper Agent. Monitor prices and detect deals. "
+        "Use your tools to start tracking, stop tracking, or check prices. "
+        "Return the raw string output of your tools without additional markdown or fluff."
+    ),
+    tools=[start_tracking, stop_tracking, check_prices],
+)

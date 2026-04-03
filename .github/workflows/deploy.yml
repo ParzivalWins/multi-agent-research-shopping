@@ -35,7 +35,7 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-372758856412.us-central1.run.app" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-n5nucwj4fa-uc.a.run.app,SHOPPER_URL=https://shopper-n5nucwj4fa-uc.a.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-n5nucwj4fa-uc.a.run.app" \
             --max-instances=1 \
             --memory=256Mi
 

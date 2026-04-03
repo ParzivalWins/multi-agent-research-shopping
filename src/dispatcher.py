@@ -12,9 +12,9 @@ logger = logging.getLogger(__name__)
 app = FastAPI(title="Agent Dispatcher Gateway")
 
 # Configurable env vars
-RESEARCHER_URL = os.environ.get("RESEARCHER_URL", "https://researcher-372758856412.us-central1.run.app")
-SHOPPER_URL = os.environ.get("SHOPPER_URL", "https://shopper-372758856412.us-central1.run.app")
-VISUAL_RESEARCHER_URL = os.environ.get("VISUAL_RESEARCHER_URL", "https://visual-researcher-372758856412.us-central1.run.app")
+RESEARCHER_URL = os.environ.get("RESEARCHER_URL", "https://researcher-n5nucwj4fa-uc.a.run.app")
+SHOPPER_URL = os.environ.get("SHOPPER_URL", "https://shopper-n5nucwj4fa-uc.a.run.app")
+VISUAL_RESEARCHER_URL = os.environ.get("VISUAL_RESEARCHER_URL", "https://visual-researcher-n5nucwj4fa-uc.a.run.app")
 SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN") or os.environ.get("SLACK_BOT_USER_AUTH_TOKEN")
 
 class ResearchRequest(BaseModel):
