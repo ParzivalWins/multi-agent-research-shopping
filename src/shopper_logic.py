@@ -1,8 +1,6 @@
 import os
 import logging
 from google.adk import Agent
-from google.adk.apps import App
-from google.adk.apps.app import ContextCacheConfig
 
 from tools.amazon_scraper import get_amazon_price
 from tools.gcs_helper import (
@@ -94,11 +92,4 @@ shopper_agent = Agent(
     tools=[start_tracking, stop_tracking, check_prices]
 )
 
-app = App(
-    name="shopper",
-    root_agent=shopper_agent,
-    context_cache_config=ContextCacheConfig(
-        ttl_seconds=1800,
-        min_tokens=2048
-    )
-)
+root_agent = shopper_agent

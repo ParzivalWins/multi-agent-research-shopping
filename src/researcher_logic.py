@@ -1,8 +1,6 @@
 import os
 import logging
 from google.adk import Agent
-from google.adk.apps import App
-from google.adk.apps.app import ContextCacheConfig
 from src.settings import settings
 from apify_client import ApifyClient
 
@@ -65,16 +63,4 @@ researcher_agent = Agent(
     tools=[apify_product_search]
 )
 
-# Implementation of ADK App as expected by 'adk deploy cloud_run'
-app = App(
-    name="researcher",
-    root_agent=researcher_agent,
-    context_cache_config=ContextCacheConfig(
-        ttl_seconds=1800,
-        min_tokens=2048
-    )
-)
-
-# If run directly (for local testing/adk deploy)
-if __name__ == "__main__":
-    app.run()
+root_agent = researcher_agent
