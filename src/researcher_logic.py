@@ -48,6 +48,9 @@ def apify_product_search(query: str) -> str:
         logger.error(f"SCRAPE_FAILURE: Executing scraper. Site Structure Changes or API error: {e}")
         return f"Scrape procedure failed due to Site Structure Changes or timeout."
 
+from google.adk.apps import App
+from google.adk.apps.app import ContextCacheConfig
+
 class Researcher(BaseAgent):
     def __init__(self):
         super().__init__("researcher_agent")
@@ -61,6 +64,15 @@ researcher_agent = Agent(
     If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
     """,
     tools=[apify_product_search]
+)
+
+app = App(
+    name="researcher",
+    root_agent=researcher_agent,
+    context_cache_config=ContextCacheConfig(
+        ttl_seconds=1800,
+        min_tokens=2048
+    )
 )
 
 root_agent = researcher_agent

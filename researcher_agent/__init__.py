@@ -14,8 +14,9 @@ if project_root not in sys.path:
 
 try:
     from src.researcher_logic import researcher_agent as root_agent
-    logger.info("Successfully imported root_agent from src.researcher_logic (via researcher_agent package)")
+    from src.researcher_logic import app
+    logger.info("Successfully imported root_agent and app from src.researcher_logic (via researcher_agent package)")
 except ImportError as e:
-    logger.error(f"Failed to import root_agent: {e}")
+    logger.error(f"Failed to import root_agent or app: {e}")
     # In some environments, the loader might need a direct trace
     raise e
