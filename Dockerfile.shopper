@@ -1,0 +1,20 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir google-adk apify-client google-cloud-storage
+
+COPY shopper_agent/ /app/agents/shopper_agent/
+
+ENV PORT=8000
+ENV PYTHONPATH=/app
+ENV GOOGLE_GENAI_USE_VERTEXAI=1
+ENV GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop
+ENV GOOGLE_CLOUD_LOCATION=us-central1
+
+EXPOSE 8000
+
+CMD adk api_server --port=8000 --host=0.0.0.0 /app/agents

@@ -35,47 +35,45 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-n5nucwj4fa-uc.a.run.app,SHOPPER_URL=https://shopper-n5nucwj4fa-uc.a.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-n5nucwj4fa-uc.a.run.app" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-n5nucwj4fa-uc.a.run.app,SHOPPER_URL=https://shopper-n5nucwj4fa-uc.a.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-n5nucwj4fa-uc.a.run.app" \
             --max-instances=1 \
             --memory=256Mi
 
-
-      - name: Deploy Researcher (ADK)
+      - name: Deploy Researcher (custom Dockerfile)
         run: |
-          pip install google-adk
-          adk deploy cloud_run \
+          gcloud run deploy researcher \
+            --source . \
+            --dockerfile=Dockerfile.researcher \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
-            --service_name=researcher \
-            --app_name=researcher_agent \
-            --trace_to_cloud \
-            --log_level=info \
-            . \
-            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            --allow-unauthenticated \
+            --max-instances=5 \
+            --memory=512Mi \
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
 
-      - name: Deploy Shopper (ADK)
+      - name: Deploy Shopper (custom Dockerfile)
         run: |
-          adk deploy cloud_run \
+          gcloud run deploy shopper \
+            --source . \
+            --dockerfile=Dockerfile.shopper \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
-            --service_name=shopper \
-            --app_name=shopper_agent \
-            --trace_to_cloud \
-            --log_level=info \
-            . \
-            -- --max-instances=5 --allow-unauthenticated --memory=256Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            --allow-unauthenticated \
+            --max-instances=5 \
+            --memory=512Mi \
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
 
-      - name: Deploy Visual Researcher (ADK)
+      - name: Deploy Visual Researcher (custom Dockerfile)
         run: |
-          adk deploy cloud_run \
+          gcloud run deploy visual-researcher \
+            --source . \
+            --dockerfile=Dockerfile.visual-researcher \
             --project=geminislackmulltiagentshop \
             --region=us-central1 \
-            --service_name=visual-researcher \
-            --app_name=visual_researcher_agent \
-            --trace_to_cloud \
-            --log_level=info \
-            . \
-            -- --max-instances=3 --allow-unauthenticated --memory=512Mi --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+            --allow-unauthenticated \
+            --max-instances=3 \
+            --memory=512Mi \
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
 
       - name: Create Cloud Scheduler Job for Daily Checks
         run: |
