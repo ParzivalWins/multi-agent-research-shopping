@@ -23,6 +23,25 @@ class ResearchRequest(BaseModel):
 from fastapi import BackgroundTasks
 
 
+async def _adk_run(client: httpx.AsyncClient, base_url: str, app_name: str, user_id: str, message: str) -> list:
+    """Create a session then POST /run with the correct ADK Content schema."""
+    session_resp = await client.post(
+        f"{base_url}/apps/{app_name}/users/{user_id}/sessions",
+        json={},
+    )
+    session_resp.raise_for_status()
+    session_id = session_resp.json()["id"]
+
+    run_resp = await client.post(f"{base_url}/run", json={
+        "appName": app_name,
+        "userId": user_id,
+        "sessionId": session_id,
+        "newMessage": {"role": "user", "parts": [{"text": message}]},
+    })
+    run_resp.raise_for_status()
+    return run_resp.json()
+
+
 def _extract_text(adk_response) -> str:
     """Extract the agent's plain-text reply from an ADK /run response."""
     if isinstance(adk_response, str):
@@ -55,21 +74,8 @@ def _extract_text(adk_response) -> str:
 async def process_research(command_text: str, response_url: str):
     logger.info(f"Background task: Forwarding query to Research Agent: {command_text}")
     try:
-        async with httpx.AsyncClient(timeout=60.0) as client:
-            # Provide input to researcher
-            # Different ADK apps might use /run or /query, we try both or the default ADK logic
-            payload = {
-                "message": command_text,
-                "appName": "researcher_agent",
-                "sessionId": "slack-session",
-                "userId": "slack-user"
-            }
-            response = await client.post(f"{RESEARCHER_URL}/run", json=payload)
-            if response.status_code == 404:
-                payload["query"] = command_text
-                response = await client.post(f"{RESEARCHER_URL}/query", json=payload)
-
-            result = response.json()
+        async with httpx.AsyncClient(timeout=90.0) as client:
+            result = await _adk_run(client, RESEARCHER_URL, "researcher_agent", "slack-user", command_text)
             text_result = f"*Research Results:*\n{_extract_text(result)}"
     except Exception as e:
         logger.error(f"Failed to reach Research Agent: {e}")
@@ -87,15 +93,8 @@ async def process_research(command_text: str, response_url: str):
 async def process_visual_research(command_text: str, response_url: str):
     logger.info(f"Background task: Forwarding query to Visual Research Agent: {command_text}")
     try:
-        async with httpx.AsyncClient(timeout=90.0) as client:
-            payload = {
-                "message": command_text,
-                "appName": "visual_researcher_agent",
-                "sessionId": "slack-visual-session",
-                "userId": "slack-user",
-            }
-            response = await client.post(f"{VISUAL_RESEARCHER_URL}/run", json=payload)
-            result = response.json()
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            result = await _adk_run(client, VISUAL_RESEARCHER_URL, "visual_researcher_agent", "slack-user", command_text)
             text_result = f"*Visual Research Results:*\n{_extract_text(result)}"
     except Exception as e:
         logger.error(f"Failed to reach Visual Research Agent: {e}")
@@ -127,23 +126,18 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
             url = None
             try:
                 async with httpx.AsyncClient(timeout=60.0) as research_client:
-                    res_payload = {
-                        "message": f"Find the Amazon product URL for: {raw}. Return just the URL.",
-                        "appName": "researcher_agent",
-                        "sessionId": f"shopper-research-{channel_id}",
-                        "userId": "slack-user",
-                    }
-                    res = await research_client.post(f"{RESEARCHER_URL}/run", json=res_payload)
-                    if res.status_code == 200:
-                        research_text = _extract_text(res.json())
-                        # Pull the first https://amazon.com or https://www.amazon.com URL found
-                        import re
-                        amazon_urls = re.findall(r'https?://(?:www\.)?amazon\.com/[^\s>"\']+', research_text)
-                        if amazon_urls:
-                            url = amazon_urls[0].rstrip(".,;)")
-                            logger.info(f"Researcher found Amazon URL: {url}")
-            except Exception as re:
-                logger.error(f"Researcher lookup failed: {re}")
+                    research_events = await _adk_run(
+                        research_client, RESEARCHER_URL, "researcher_agent", "slack-user",
+                        f"Find the Amazon product URL for: {raw}. Return just the URL."
+                    )
+                    research_text = _extract_text(research_events)
+                    import re
+                    amazon_urls = re.findall(r'https?://(?:www\.)?amazon\.com/[^\s>"\']+', research_text)
+                    if amazon_urls:
+                        url = amazon_urls[0].rstrip(".,;)")
+                        logger.info(f"Researcher found Amazon URL: {url}")
+            except Exception as re_err:
+                logger.error(f"Researcher lookup failed: {re_err}")
 
             if not url:
                 if response_url:
@@ -153,18 +147,10 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
                         })
                 return
 
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            payload = {
-                "message": f"Start tracking {url} for channel {channel_id}",
-                "appName": "shopper_agent",
-                "sessionId": f"slack-session-{channel_id}",
-                "userId": "slack-user"
-            }
-            res = await client.post(f"{SHOPPER_URL}/run", json=payload)
-            if res.status_code == 200:
-                result_text = res.json()
-            else:
-                result_text = "Failed to get response from Shopper Agent."
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            events = await _adk_run(client, SHOPPER_URL, "shopper_agent", "slack-user",
+                                    f"Start tracking {url} for channel {channel_id}")
+            result_text = _extract_text(events)
 
         # Send a Block Kit message with the Stop Tracking button
         blocks = [
@@ -211,20 +197,14 @@ async def trigger_daily_shopper(background_tasks: BackgroundTasks):
     logger.info("Received daily shopper trigger")
     
     async def run_daily_checks():
+        import json
         try:
-            import json
             async with httpx.AsyncClient(timeout=120.0) as shopper_client:
-                payload = {
-                    "message": "Check prices",
-                    "appName": "shopper_agent",
-                    "sessionId": "system-daily-check",
-                    "userId": "system"
-                }
-                res = await shopper_client.post(f"{SHOPPER_URL}/run", json=payload)
-                # the tool returns a JSON string, which the agent should return
+                events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent", "system", "Check prices")
+                raw_text = _extract_text(events)
                 try:
-                    alerts = json.loads(res.json())
-                except:
+                    alerts = json.loads(raw_text)
+                except Exception:
                     alerts = []
         except Exception as e:
             logger.error(f"Failed to communicate with Shopper Agent for daily checks: {e}")
@@ -308,15 +288,10 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                 for action in payload.get("actions", []):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
-                        async with httpx.AsyncClient(timeout=15.0) as shopper_client:
-                            shopper_request = {
-                                "message": f"Stop tracking {url_to_stop}",
-                                "appName": "shopper_agent",
-                                "sessionId": "slack-interaction",
-                                "userId": "slack-user"
-                            }
-                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=shopper_request)
-                            result_msg = res.json() if res.status_code == 200 else "Failed to stop tracking."
+                        async with httpx.AsyncClient(timeout=30.0) as shopper_client:
+                            events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent",
+                                                    "slack-user", f"Stop tracking {url_to_stop}")
+                            result_msg = _extract_text(events)
 
                         response_url = payload.get("response_url")
                         if response_url:
@@ -341,15 +316,10 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                 for action in payload.get("actions", []):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
-                        async with httpx.AsyncClient(timeout=15.0) as shopper_client:
-                            shopper_request = {
-                                "message": f"Stop tracking {url_to_stop}",
-                                "appName": "shopper_agent",
-                                "sessionId": "slack-interaction",
-                                "userId": "slack-user"
-                            }
-                            res = await shopper_client.post(f"{SHOPPER_URL}/run", json=shopper_request)
-                            result_msg = res.json() if res.status_code == 200 else "Failed to stop tracking."
+                        async with httpx.AsyncClient(timeout=30.0) as shopper_client:
+                            events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent",
+                                                    "slack-user", f"Stop tracking {url_to_stop}")
+                            result_msg = _extract_text(events)
 
                         response_url = payload.get("response_url")
                         if response_url:

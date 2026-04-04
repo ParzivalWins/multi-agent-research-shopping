@@ -9,6 +9,11 @@ permissions:
   contents: 'read'
   id-token: 'write'
 
+env:
+  PROJECT: geminislackmulltiagentshop
+  REGION: us-central1
+  REGISTRY: us-central1-docker.pkg.dev/geminislackmulltiagentshop/cloud-run-source-deploy
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -25,12 +30,12 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Deploy Dispatcher (FastAPI)
+      - name: Deploy Dispatcher (FastAPI — source deploy)
         run: |
           gcloud run deploy dispatcher \
             --source . \
-            --project=geminislackmulltiagentshop \
-            --region=us-central1 \
+            --project=$PROJECT \
+            --region=$REGION \
             --allow-unauthenticated \
             --clear-base-image \
             --command="" \
@@ -39,51 +44,69 @@ jobs:
             --max-instances=1 \
             --memory=256Mi
 
-      - name: Deploy Researcher (custom Dockerfile)
+      - name: Build Researcher image
+        run: |
+          gcloud builds submit . \
+            --project=$PROJECT \
+            --config=cloudbuild.researcher.yaml
+
+      - name: Deploy Researcher (ADK api_server)
         run: |
           gcloud run deploy researcher \
-            --source . \
-            --dockerfile=Dockerfile.researcher \
-            --project=geminislackmulltiagentshop \
-            --region=us-central1 \
+            --image=$REGISTRY/researcher:latest \
+            --project=$PROJECT \
+            --region=$REGION \
             --allow-unauthenticated \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
 
-      - name: Deploy Shopper (custom Dockerfile)
+      - name: Build Shopper image
+        run: |
+          gcloud builds submit . \
+            --project=$PROJECT \
+            --config=cloudbuild.shopper.yaml
+
+      - name: Deploy Shopper (ADK api_server)
         run: |
           gcloud run deploy shopper \
-            --source . \
-            --dockerfile=Dockerfile.shopper \
-            --project=geminislackmulltiagentshop \
-            --region=us-central1 \
+            --image=$REGISTRY/shopper:latest \
+            --project=$PROJECT \
+            --region=$REGION \
             --allow-unauthenticated \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
 
-      - name: Deploy Visual Researcher (custom Dockerfile)
+      - name: Build Visual Researcher image
+        run: |
+          gcloud builds submit . \
+            --project=$PROJECT \
+            --config=cloudbuild.visual-researcher.yaml
+
+      - name: Deploy Visual Researcher (ADK api_server)
         run: |
           gcloud run deploy visual-researcher \
-            --source . \
-            --dockerfile=Dockerfile.visual-researcher \
-            --project=geminislackmulltiagentshop \
-            --region=us-central1 \
+            --image=$REGISTRY/visual-researcher:latest \
+            --project=$PROJECT \
+            --region=$REGION \
             --allow-unauthenticated \
             --max-instances=3 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop,GOOGLE_CLOUD_LOCATION=us-central1,GOOGLE_GENAI_USE_VERTEXAI=1"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
 
-      - name: Create Cloud Scheduler Job for Daily Checks
+      - name: Upsert Cloud Scheduler daily-shopper job
         run: |
+          DISPATCHER_URL=$(gcloud run services describe dispatcher --region=$REGION --project=$PROJECT --format='value(status.url)')
           gcloud scheduler jobs create http daily-amazon-shopper \
             --schedule="0 9 * * *" \
-            --uri="$(gcloud run services describe dispatcher --region us-central1 --format 'value(status.url)')/trigger/daily-shopper" \
+            --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
             --http-method=POST \
-            --location=us-central1 \
+            --location=$REGION \
+            --project=$PROJECT \
             || gcloud scheduler jobs update http daily-amazon-shopper \
             --schedule="0 9 * * *" \
-            --uri="$(gcloud run services describe dispatcher --region us-central1 --format 'value(status.url)')/trigger/daily-shopper" \
+            --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
             --http-method=POST \
-            --location=us-central1
+            --location=$REGION \
+            --project=$PROJECT

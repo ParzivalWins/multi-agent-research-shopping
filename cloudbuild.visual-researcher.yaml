@@ -1,0 +1,6 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-f', 'Dockerfile.visual-researcher', '-t', '$_IMAGE', '.']
+images: ['$_IMAGE']
+substitutions:
+  _IMAGE: 'us-central1-docker.pkg.dev/geminislackmulltiagentshop/cloud-run-source-deploy/visual-researcher:latest'
