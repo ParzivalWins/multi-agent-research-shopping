@@ -96,7 +96,7 @@ I implemented `ContextCacheConfig` in the Researcher app definition with a `min_
 
 # Optic Architectural Journal
 
-- **Date:** $(date +%Y-%m-%d)
+- **Date:** 2026-04-04
 - **Learnings:**
   - When decoupling ADK agents into microservices, they must be deployed with `adk deploy cloud_run`.
   - The Dispatcher gateway should communicate with these ADK services via HTTP POST requests to the `/run` endpoint.
@@ -116,3 +116,9 @@ Learning: The Apify-based researcher was limited to structured DOM parsing, whic
 
 Action:
 I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
+
+## 2026-04-04 - [Optimization] Researcher Context Caching & Memory Reduction
+Learning: The researcher agent lacked ContextCacheConfig, which led to excessive token costs for static context such as scraping SOPs. The Cloud Run deployments were also over-provisioned with 512Mi memory.
+
+Action:
+I implemented ContextCacheConfig in the Researcher app definition with a min_tokens threshold of 2048 and a 30-minute TTL. I also updated the deploy.yml workflow to ensure the Cloud Run services are deployed with a --memory=256Mi limit.
