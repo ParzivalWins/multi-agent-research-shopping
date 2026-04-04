@@ -48,9 +48,7 @@ jobs:
         run: |
           gcloud builds submit . \
             --project=$PROJECT \
-            --config=cloudbuild.researcher.yaml \
-            --suppress-logs
-
+            --config=cloudbuild.researcher.yaml
       - name: Deploy Researcher (ADK api_server)
         run: |
           gcloud run deploy researcher \
@@ -66,9 +64,7 @@ jobs:
         run: |
           gcloud builds submit . \
             --project=$PROJECT \
-            --config=cloudbuild.shopper.yaml \
-            --suppress-logs
-
+            --config=cloudbuild.shopper.yaml
       - name: Deploy Shopper (ADK api_server)
         run: |
           gcloud run deploy shopper \
@@ -84,9 +80,7 @@ jobs:
         run: |
           gcloud builds submit . \
             --project=$PROJECT \
-            --config=cloudbuild.visual-researcher.yaml \
-            --suppress-logs
-
+            --config=cloudbuild.visual-researcher.yaml
       - name: Deploy Visual Researcher (ADK api_server)
         run: |
           gcloud run deploy visual-researcher \
