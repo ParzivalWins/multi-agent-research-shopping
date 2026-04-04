@@ -10,6 +10,16 @@ The project consists of three specialized agents:
 2.  **Researcher Agent**: Built using the **Google ADK (Agent Development Kit)**. It utilizes Apify for web scraping and Gemini 1.5 Flash for deep product analysis and reputation tracking.
 3.  **Shopper Agent**: (In progress) Monitors prices across vendors and alerts users to deals.
 
+## Model Strategy
+
+We use a tiered model approach to balance performance and cost:
+
+*   **Researcher Agent (`Gemini 1.5 Flash`)**: Optimized for high-throughput summarizing of broad web search results. Highly cost-efficient for initial product discovery.
+*   **Shopper Agent (`Gemini 2.5 Flash`)**: Leverages the 2.5 series' superior reasoning and extraction capabilities to ensure high reliability in price monitoring and GCS state management.
+*   **Visual Researcher (`Gemini 2.5 Flash`)**: Provides stable multi-modal support for product identification and visual reputation analysis.
+
+This hybrid approach ensures that the "Deep Research" steps remain affordable while the "Action" steps (Shopping/Alerts) are as reliable as possible.
+
 ## Deployment & Infrastructure
 
 The system is deployed on Google Cloud Platform (GCP) using an automated pipeline configured via GitHub Actions.

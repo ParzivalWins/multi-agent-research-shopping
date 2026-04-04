@@ -40,7 +40,7 @@ def apify_product_search(query: str) -> str:
 
 root_agent = Agent(
     name="researcher_agent",
-    model="gemini-2.0-flash",
+    model="gemini-1.5-flash",
     instruction="""
     You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
     Use your scraping tools to extract factual features, prices, and reviews from the web.
