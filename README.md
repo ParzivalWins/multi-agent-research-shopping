@@ -14,9 +14,9 @@ The project consists of three specialized agents:
 
 We use a tiered model approach to balance performance and cost:
 
-*   **Researcher Agent (`Gemini 1.5 Flash`)**: Optimized for high-throughput summarizing of broad web search results. Highly cost-efficient for initial product discovery.
-*   **Shopper Agent (`Gemini 2.5 Flash`)**: Leverages the 2.5 series' superior reasoning and extraction capabilities to ensure high reliability in price monitoring and GCS state management.
-*   **Visual Researcher (`Gemini 2.5 Flash`)**: Provides stable multi-modal support for product identification and visual reputation analysis.
+*   **Researcher Agent (`gemini-1.5-flash-001`)**: Optimized for high-throughput summarizing of broad web search results. Highly cost-efficient for initial product discovery.
+*   **Shopper Agent (`gemini-1.5-pro-001`)**: Leverages superior reasoning and extraction capabilities to ensure high reliability in price monitoring and GCS state management.
+*   **Visual Researcher (`gemini-1.5-pro-001`)**: Provides stable multi-modal support for product identification and visual reputation analysis.
 
 This hybrid approach ensures that the "Deep Research" steps remain affordable while the "Action" steps (Shopping/Alerts) are as reliable as possible.
 
