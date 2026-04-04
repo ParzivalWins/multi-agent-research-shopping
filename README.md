@@ -28,6 +28,15 @@ The system is deployed on Google Cloud Platform (GCP) using an automated pipelin
 - **Workflow**: Defined in `.github/workflows/deploy.yml`.
 - **Trigger**: Automatic deployment occurs upon merging code into the `main` branch.
 - **Security**: The deployment uses **Workload Identity Federation (WIF)** for secure, keyless authentication between GitHub Actions and GCP.
+- **Flags**: All `gcloud run deploy` commands use `--clear-base-image` to ensure clean builds from custom Dockerfiles.
+
+## Troubleshooting & Fail-safes
+
+### ULTIMATE MOCK_MODE
+To resolve 404/500 errors caused by temporary Vertex AI model access issues in the GCP project, we have implemented an **Ultimate Mock** strategy:
+- **Environment Variable**: `MOCK_MODE=true`
+- **Behavior**: When enabled, agents bypass the Google ADK base constructor and LLM initialization entirely. They return a static success message to the Dispatcher to verify connectivity and Slack-to-Cloud-Run reachability.
+- **Switching Back**: Set `MOCK_MODE=false` in `.github/workflows/deploy.yml` or the Cloud Run console once Vertex AI access is confirmed for the project.
 
 ### Security & Authentication Setup
 We have migrated from static Service Account keys to Workload Identity Federation (WIF) to avoid the maintenance of long-lived secrets and to support secure deployments from forked repositories.

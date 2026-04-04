@@ -19,4 +19,5 @@ ENV GOOGLE_CLOUD_LOCATION=us-central1
 
 EXPOSE 8000
 
-CMD ["adk", "api_server", "--port=$PORT", "--host=0.0.0.0", "/app"]
+# Use shell form for CMD to ensure $PORT is expanded by the shell
+CMD adk api_server --port=$PORT --host=0.0.0.0 /app
