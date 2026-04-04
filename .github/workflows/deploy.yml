@@ -12,7 +12,6 @@ permissions:
 env:
   PROJECT: geminislackmulltiagentshop
   REGION: us-central1
-  REGISTRY: us-central1-docker.pkg.dev/geminislackmulltiagentshop/cloud-run-source-deploy
 
 jobs:
   deploy:
@@ -30,7 +29,7 @@ jobs:
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v2
 
-      - name: Deploy Dispatcher (FastAPI — source deploy)
+      - name: Deploy Dispatcher (FastAPI)
         run: |
           gcloud run deploy dispatcher \
             --source . \
@@ -44,15 +43,13 @@ jobs:
             --max-instances=1 \
             --memory=256Mi
 
-      - name: Build Researcher image
+      - name: Deploy Researcher (ADK)
         run: |
-          gcloud builds submit . \
-            --project=$PROJECT \
-            --config=cloudbuild.researcher.yaml
-      - name: Deploy Researcher (ADK api_server)
-        run: |
+          STAGE=$(mktemp -d)
+          cp Dockerfile.researcher $STAGE/Dockerfile
+          cp -r researcher_agent $STAGE/
           gcloud run deploy researcher \
-            --image=$REGISTRY/researcher:latest \
+            --source $STAGE \
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
@@ -60,15 +57,13 @@ jobs:
             --memory=512Mi \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
 
-      - name: Build Shopper image
+      - name: Deploy Shopper (ADK)
         run: |
-          gcloud builds submit . \
-            --project=$PROJECT \
-            --config=cloudbuild.shopper.yaml
-      - name: Deploy Shopper (ADK api_server)
-        run: |
+          STAGE=$(mktemp -d)
+          cp Dockerfile.shopper $STAGE/Dockerfile
+          cp -r shopper_agent $STAGE/
           gcloud run deploy shopper \
-            --image=$REGISTRY/shopper:latest \
+            --source $STAGE \
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
@@ -76,15 +71,13 @@ jobs:
             --memory=512Mi \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
 
-      - name: Build Visual Researcher image
+      - name: Deploy Visual Researcher (ADK)
         run: |
-          gcloud builds submit . \
-            --project=$PROJECT \
-            --config=cloudbuild.visual-researcher.yaml
-      - name: Deploy Visual Researcher (ADK api_server)
-        run: |
+          STAGE=$(mktemp -d)
+          cp Dockerfile.visual-researcher $STAGE/Dockerfile
+          cp -r visual_researcher_agent $STAGE/
           gcloud run deploy visual-researcher \
-            --image=$REGISTRY/visual-researcher:latest \
+            --source $STAGE \
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
