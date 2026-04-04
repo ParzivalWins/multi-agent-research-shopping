@@ -61,17 +61,21 @@ def visual_product_research(query: str) -> str:
 
 
 if MOCK_MODE:
+    from pydantic import BaseModel
+    from google.adk import AgentEvent
+
     class MockVisualResearcher(Agent):
         def __init__(self, **kwargs):
-            # We don't call super().__init__ to avoid model validation
+            # Bypass Agent/BaseAgent logic, but satisfy Pydantic
+            BaseModel.__init__(self, **kwargs)
+            # Ensure tools and name are available
             self.name = kwargs.get("name", "mock_agent")
             self.tools = kwargs.get("tools", [])
 
         async def run_async(self, **kwargs):
-            from google.adk import AgentEvent
             yield AgentEvent(
                 name="mock_response",
-                content="MOCK_MODE: Visual Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."
+                content={"role": "model", "parts": [{"text": "MOCK_MODE: Visual Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
             )
 
     logger.info("Initializing Visual Researcher Agent in ULTIMATE MOCK_MODE")
