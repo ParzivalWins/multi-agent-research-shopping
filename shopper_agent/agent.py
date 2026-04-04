@@ -9,6 +9,7 @@ from google.cloud import storage
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
 BUCKET_NAME = os.environ.get("SHOPPER_STATE_BUCKET", "geminislackmulltiagentshop-shopper-state")
 STATE_FILE = "shopper_state.json"
 
@@ -112,13 +113,32 @@ def check_prices() -> str:
     return json.dumps(alerts)
 
 
-root_agent = Agent(
-    name="shopper_agent",
-    model="gemini-1.5-pro-001",
-    instruction=(
-        "You are a Shopper Agent. Monitor prices and detect deals. "
-        "Use your tools to start tracking, stop tracking, or check prices. "
-        "Return the raw string output of your tools without additional markdown or fluff."
-    ),
-    tools=[start_tracking, stop_tracking, check_prices],
-)
+if MOCK_MODE:
+    class MockShopper(Agent):
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+        
+        async def run_async(self, **kwargs):
+            from google.adk import AgentEvent
+            yield AgentEvent(
+                name="mock_response",
+                content="MOCK_MODE: Shopper Agent is reachable and working! (Vertex AI is currently bypassed)."
+            )
+
+    logger.info("Initializing Shopper Agent in ULTIMATE MOCK_MODE")
+    root_agent = MockShopper(
+        name="shopper_agent_mock",
+        model="gemini-1.5-pro-001",
+        instruction="MOCK",
+    )
+else:
+    root_agent = Agent(
+        name="shopper_agent",
+        model="gemini-1.5-pro-001",
+        instruction=(
+            "You are a Shopper Agent. Monitor prices and detect deals. "
+            "Use your tools to start tracking, stop tracking, or check prices. "
+            "Return the raw string output of your tools without additional markdown or fluff."
+        ),
+        tools=[start_tracking, stop_tracking, check_prices],
+    )

@@ -6,6 +6,7 @@ from apify_client import ApifyClient
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
 
 def apify_product_search(query: str) -> str:
     """
@@ -38,13 +39,33 @@ def apify_product_search(query: str) -> str:
         return "Scrape procedure failed due to site changes or timeout."
 
 
-root_agent = Agent(
-    name="researcher_agent",
-    model="gemini-1.5-flash-001",
-    instruction="""
-    You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
-    Use your scraping tools to extract factual features, prices, and reviews from the web.
-    If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
-    """,
-    tools=[apify_product_search],
-)
+if MOCK_MODE:
+    class MockResearcher(Agent):
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+        
+        async def run_async(self, **kwargs):
+            # Bypass LLM and yield a success event
+            from google.adk import AgentEvent
+            yield AgentEvent(
+                name="mock_response",
+                content="MOCK_MODE: Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."
+            )
+
+    logger.info("Initializing Researcher Agent in ULTIMATE MOCK_MODE")
+    root_agent = MockResearcher(
+        name="researcher_agent_mock",
+        model="gemini-1.5-flash-001", # Required by ADK base
+        instruction="MOCK",
+    )
+else:
+    root_agent = Agent(
+        name="researcher_agent",
+        model="gemini-1.5-flash-001",
+        instruction="""
+        You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
+        Use your scraping tools to extract factual features, prices, and reviews from the web.
+        If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
+        """,
+        tools=[apify_product_search],
+    )
