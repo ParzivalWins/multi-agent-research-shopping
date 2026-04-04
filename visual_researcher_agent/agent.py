@@ -6,6 +6,7 @@ from apify_client import ApifyClient
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
 
 def visual_product_research(query: str) -> str:
     """
@@ -59,20 +60,41 @@ def visual_product_research(query: str) -> str:
     return "\n\n".join(results) if results else "No results found."
 
 
-root_agent = Agent(
-    name="visual_researcher_agent",
-    model="gemini-1.5-pro-001",
-    instruction="""
-    You are a Visual Research Agent specializing in deep product analysis.
-    When given a product name or query, use your research tool and produce a structured report with:
+if MOCK_MODE:
+    class MockVisualResearcher(Agent):
+        def __init__(self, **kwargs):
+            # We don't call super().__init__ to avoid model validation
+            self.name = kwargs.get("name", "mock_agent")
+            self.tools = kwargs.get("tools", [])
 
-    1. **Product Overview** — what it is, key specs, release date if known
-    2. **Pricing** — current price range across retailers
-    3. **Review Summary** — pros, cons, overall sentiment from web sources
-    4. **Alternatives** — 2-3 comparable products worth considering
-    5. **Best Amazon Link** — if an Amazon URL appears in the results, list it so the user can track the price with /amazon-shopper
+        async def run_async(self, **kwargs):
+            from google.adk import AgentEvent
+            yield AgentEvent(
+                name="mock_response",
+                content="MOCK_MODE: Visual Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."
+            )
 
-    Be concise and factual. Do not invent specifications. If data is unavailable, say so.
-    """,
-    tools=[visual_product_research],
-)
+    logger.info("Initializing Visual Researcher Agent in ULTIMATE MOCK_MODE")
+    root_agent = MockVisualResearcher(
+        name="visual_researcher_agent_mock",
+        model="gemini-1.5-pro-001",
+        instruction="MOCK",
+    )
+else:
+    root_agent = Agent(
+        name="visual_researcher_agent",
+        model="gemini-1.5-pro-001",
+        instruction="""
+        You are a Visual Research Agent specializing in deep product analysis.
+        When given a product name or query, use your research tool and produce a structured report with:
+
+        1. **Product Overview** — what it is, key specs, release date if known
+        2. **Pricing** — current price range across retailers
+        3. **Review Summary** — pros, cons, overall sentiment from web sources
+        4. **Alternatives** — 2-3 comparable products worth considering
+        5. **Best Amazon Link** — if an Amazon URL appears in the results, list it so the user can track the price with /amazon-shopper
+
+        Be concise and factual. Do not invent specifications. If data is unavailable, say so.
+        """,
+        tools=[visual_product_research],
+    )

@@ -42,7 +42,9 @@ def apify_product_search(query: str) -> str:
 if MOCK_MODE:
     class MockResearcher(Agent):
         def __init__(self, **kwargs):
-            super().__init__(**kwargs)
+            # We don't call super().__init__ to avoid model validation
+            self.name = kwargs.get("name", "mock_agent")
+            self.tools = kwargs.get("tools", [])
         
         async def run_async(self, **kwargs):
             # Bypass LLM and yield a success event

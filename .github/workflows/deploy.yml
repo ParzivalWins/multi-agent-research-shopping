@@ -39,7 +39,7 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-n5nucwj4fa-uc.a.run.app,SHOPPER_URL=https://shopper-n5nucwj4fa-uc.a.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-n5nucwj4fa-uc.a.run.app" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-372758856412.us-central1.run.app" \
             --max-instances=1 \
             --memory=256Mi
 
@@ -53,9 +53,10 @@ jobs:
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
+            --clear-base-image \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Deploy Shopper (ADK)
         run: |
@@ -67,9 +68,10 @@ jobs:
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
+            --clear-base-image \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Deploy Visual Researcher (ADK)
         run: |
@@ -81,9 +83,10 @@ jobs:
             --project=$PROJECT \
             --region=$REGION \
             --allow-unauthenticated \
+            --clear-base-image \
             --max-instances=3 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Upsert Cloud Scheduler daily-shopper job
         run: |
