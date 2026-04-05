@@ -116,3 +116,10 @@ Learning: The Apify-based researcher was limited to structured DOM parsing, whic
 
 Action:
 I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
+
+## 2026-04-05 - [Optimization] Implemented ContextCacheConfig and Memory Tuning
+Learning: Although previous log entries suggested that `ContextCacheConfig` was added and `--memory=256Mi` was configured for Cloud Run, an audit revealed that `researcher_agent/agent.py` was missing the `App` wrapper required to use `ContextCacheConfig`, and `deploy.yml` still had `512Mi` allocations for the ADK apps.
+Action:
+1. Wrapped the `root_agent` in `researcher_agent/agent.py` with `google.adk.apps.App` using a `ContextCacheConfig` (min_tokens=2048, ttl_seconds=1800).
+2. Updated `researcher_agent/__init__.py` to export `app` instead of `root_agent` to ensure proper routing during deployment.
+3. Updated `.github/workflows/deploy.yml` to strictly enforce `--memory=256Mi` for the Researcher, Shopper, and Visual Researcher agents.

@@ -55,7 +55,7 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=5 \
-            --memory=512Mi \
+            --memory=256Mi \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Deploy Shopper (ADK)
@@ -70,7 +70,7 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=5 \
-            --memory=512Mi \
+            --memory=256Mi \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Deploy Visual Researcher (ADK)
@@ -85,7 +85,7 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=3 \
-            --memory=512Mi \
+            --memory=256Mi \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
 
       - name: Upsert Cloud Scheduler daily-shopper job
