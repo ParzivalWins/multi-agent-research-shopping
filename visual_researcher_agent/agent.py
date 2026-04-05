@@ -72,7 +72,7 @@ if MOCK_MODE:
             self.name = kwargs.get("name", "mock_agent")
             self.tools = kwargs.get("tools", [])
 
-        async def run_async(self, **kwargs):
+        async def run_async(self, ctx=None, **kwargs):
             yield Event(
                 author=self.name,
                 content={"role": "model", "parts": [{"text": "MOCK_MODE: Visual Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
