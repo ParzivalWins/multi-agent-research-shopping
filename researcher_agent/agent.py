@@ -41,7 +41,7 @@ def apify_product_search(query: str) -> str:
 
 if MOCK_MODE:
     from pydantic import BaseModel
-    from google.adk import AgentEvent
+    from google.adk.events.event import Event
 
     class MockResearcher(Agent):
         def __init__(self, **kwargs):
@@ -53,8 +53,8 @@ if MOCK_MODE:
         
         async def run_async(self, **kwargs):
             # Bypass LLM and yield a success event
-            yield AgentEvent(
-                name="mock_response",
+            yield Event(
+                author=self.name,
                 content={"role": "model", "parts": [{"text": "MOCK_MODE: Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
             )
 
@@ -64,6 +64,7 @@ if MOCK_MODE:
         model="gemini-1.5-flash-001", # Required by ADK base
         instruction="MOCK",
     )
+
 else:
     root_agent = Agent(
         name="researcher_agent",

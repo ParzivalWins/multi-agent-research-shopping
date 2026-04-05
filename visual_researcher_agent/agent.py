@@ -62,7 +62,7 @@ def visual_product_research(query: str) -> str:
 
 if MOCK_MODE:
     from pydantic import BaseModel
-    from google.adk import AgentEvent
+    from google.adk.events.event import Event
 
     class MockVisualResearcher(Agent):
         def __init__(self, **kwargs):
@@ -73,8 +73,8 @@ if MOCK_MODE:
             self.tools = kwargs.get("tools", [])
 
         async def run_async(self, **kwargs):
-            yield AgentEvent(
-                name="mock_response",
+            yield Event(
+                author=self.name,
                 content={"role": "model", "parts": [{"text": "MOCK_MODE: Visual Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
             )
 
@@ -84,6 +84,7 @@ if MOCK_MODE:
         model="gemini-1.5-pro-001",
         instruction="MOCK",
     )
+
 else:
     root_agent = Agent(
         name="visual_researcher_agent",
