@@ -116,3 +116,9 @@ Learning: The Apify-based researcher was limited to structured DOM parsing, whic
 
 Action:
 I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
+
+## 2026-04-06 - [Optimization] Added ContextCacheConfig to Researcher Agent
+Learning: The `researcher_agent/agent.py` was not using `ContextCacheConfig`. This caused unnecessary token overhead when running the app because it was missing out on the ADK's prompt caching for static content (like the instructions and large tool descriptions).
+
+Action:
+I wrapped the `root_agent` with the `google.adk.apps.App` wrapper and implemented `ContextCacheConfig(ttl_seconds=1800, min_tokens=2048)` in `researcher_agent/agent.py`. I then updated `researcher_agent/__init__.py` to export the newly defined `app`. This will significantly reduce the token cost for warm-start invocations.

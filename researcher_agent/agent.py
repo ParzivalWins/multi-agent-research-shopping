@@ -1,6 +1,8 @@
 import os
 import logging
 from google.adk import Agent
+from google.adk.apps import App
+from google.adk.apps.app import ContextCacheConfig
 from apify_client import ApifyClient
 
 logging.basicConfig(level=logging.INFO)
@@ -101,3 +103,15 @@ else:
         """,
         tools=[apify_product_search],
     )
+
+app = App(
+    name="researcher",
+    root_agent=root_agent,
+    context_cache_config=ContextCacheConfig(
+        ttl_seconds=1800,
+        min_tokens=2048
+    )
+)
+
+if __name__ == "__main__":
+    app.run()
