@@ -51,11 +51,23 @@ if MOCK_MODE:
             self.name = kwargs.get("name", "mock_agent")
             self.tools = kwargs.get("tools", [])
         
-        async def run_async(self, ctx=None, **kwargs):
+        async def run_async(self, message=None, ctx=None, **kwargs):
+            # If we get a message, check if it's asking for an Amazon URL (research-assisted path)
+            text_input = ""
+            if message and hasattr(message, 'content'):
+                for part in message.content.get("parts", []):
+                    if part.get("text"):
+                        text_input += part["text"]
+
+            if "Find the Amazon product URL" in text_input:
+                response_text = "MOCK_MODE: Found Amazon URL: https://www.amazon.com/dp/B0TEST1234"
+            else:
+                response_text = "MOCK_MODE: Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."
+
             # Bypass LLM and yield a success event
             yield Event(
                 author=self.name,
-                content={"role": "model", "parts": [{"text": "MOCK_MODE: Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
+                content={"role": "model", "parts": [{"text": response_text}]}
             )
 
     logger.info("Initializing Researcher Agent in ULTIMATE MOCK_MODE")

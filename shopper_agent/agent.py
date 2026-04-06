@@ -125,10 +125,23 @@ if MOCK_MODE:
             self.name = kwargs.get("name", "mock_agent")
             self.tools = kwargs.get("tools", [])
         
-        async def run_async(self, ctx=None, **kwargs):
+        async def run_async(self, message=None, ctx=None, **kwargs):
+            # If we get a message, check if it's asking to start tracking
+            text_input = ""
+            if message and hasattr(message, 'content'):
+                for part in message.content.get("parts", []):
+                    if part.get("text"):
+                        text_input += part["text"]
+
+            if "Start tracking" in text_input:
+                 response_text = "MOCK_MODE: Shopper Agent successfully started tracking the product!"
+            else:
+                 response_text = "MOCK_MODE: Shopper Agent is reachable and working! (Vertex AI is currently bypassed)."
+
+            # Bypass LLM and yield a success event
             yield Event(
                 author=self.name,
-                content={"role": "model", "parts": [{"text": "MOCK_MODE: Shopper Agent is reachable and working! (Vertex AI is currently bypassed)."}]}
+                content={"role": "model", "parts": [{"text": response_text}]}
             )
 
     logger.info("Initializing Shopper Agent in ULTIMATE MOCK_MODE")
