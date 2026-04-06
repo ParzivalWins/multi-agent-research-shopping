@@ -72,7 +72,7 @@ if MOCK_MODE:
             self.name = kwargs.get("name", "mock_agent")
             self.tools = kwargs.get("tools", [])
 
-        async def run_async(self, message=None, ctx=None, **kwargs):
+        async def run_async(self, ctx, **kwargs):
             # Bypass LLM and yield a success event
             yield Event(
                 author=self.name,
