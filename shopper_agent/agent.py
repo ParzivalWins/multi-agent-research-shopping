@@ -126,15 +126,24 @@ if MOCK_MODE:
             self.tools = kwargs.get("tools", [])
         
         async def run_async(self, ctx, **kwargs):
-            # If we get a message, check if it's asking to start tracking
             text_input = ""
             message = getattr(ctx, 'message', None)
-            if message and hasattr(message, 'content'):
-                content = message.content
-                if isinstance(content, dict):
-                    for part in content.get("parts", []):
-                        if isinstance(part, dict) and part.get("text"):
-                            text_input += part["text"]
+            if message:
+                if hasattr(message, 'text') and message.text:
+                    text_input = message.text
+                elif hasattr(message, 'content'):
+                    content = message.content
+                    parts = []
+                    if isinstance(content, dict):
+                        parts = content.get("parts", [])
+                    elif hasattr(content, 'parts'):
+                        parts = content.parts
+                    
+                    for part in parts:
+                        if isinstance(part, dict):
+                            text_input += part.get("text", "")
+                        elif hasattr(part, 'text'):
+                            text_input += part.text or ""
 
             if "Start tracking" in text_input:
                  response_text = "MOCK_MODE: Shopper Agent successfully started tracking the product!"

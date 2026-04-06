@@ -73,6 +73,25 @@ if MOCK_MODE:
             self.tools = kwargs.get("tools", [])
 
         async def run_async(self, ctx, **kwargs):
+            text_input = ""
+            message = getattr(ctx, 'message', None)
+            if message:
+                if hasattr(message, 'text') and message.text:
+                    text_input = message.text
+                elif hasattr(message, 'content'):
+                    content = message.content
+                    parts = []
+                    if isinstance(content, dict):
+                        parts = content.get("parts", [])
+                    elif hasattr(content, 'parts'):
+                        parts = content.parts
+                    
+                    for part in parts:
+                        if isinstance(part, dict):
+                            text_input += part.get("text", "")
+                        elif hasattr(part, 'text'):
+                            text_input += part.text or ""
+
             # Bypass LLM and yield a success event
             yield Event(
                 author=self.name,
