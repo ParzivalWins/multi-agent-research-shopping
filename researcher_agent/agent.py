@@ -52,7 +52,6 @@ if MOCK_MODE:
             self.tools = kwargs.get("tools", [])
         
         async def run_async(self, ctx, **kwargs):
-            # If we get a message, check if it's asking for an Amazon URL (research-assisted path)
             text_input = ""
             message = getattr(ctx, 'message', None)
             if message:
@@ -72,10 +71,13 @@ if MOCK_MODE:
                         elif hasattr(part, 'text'):
                             text_input += part.text or ""
 
-            if "Find the Amazon product URL" in text_input:
-                response_text = "MOCK_MODE: Found Amazon URL: https://www.amazon.com/dp/B0TEST1234"
-            else:
+            logger.info(f"MOCK_MODE: Researcher received input: '{text_input}'")
+
+            # In MOCK_MODE, if it's not a generic reachable test, assume it's a URL lookup
+            if text_input.strip().upper() == "TEST":
                 response_text = "MOCK_MODE: Researcher Agent is reachable and working! (Vertex AI is currently bypassed)."
+            else:
+                response_text = "MOCK_MODE: Found Amazon URL for the product: https://www.amazon.com/dp/B0TEST1234"
 
             # Bypass LLM and yield a success event
             yield Event(
