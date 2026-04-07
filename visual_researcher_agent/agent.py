@@ -133,7 +133,7 @@ if MOCK_MODE:
     logger.info("Initializing Visual Researcher Agent in ULTIMATE MOCK_MODE")
     root_agent = MockVisualResearcher(
         name="visual_researcher_agent_mock",
-        model="gemini-1.5-pro-001",
+        model="gemini-1.5-pro",
         instruction="MOCK",
     )
 
