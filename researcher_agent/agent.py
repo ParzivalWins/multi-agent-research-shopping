@@ -88,14 +88,14 @@ if MOCK_MODE:
     logger.info("Initializing Researcher Agent in ULTIMATE MOCK_MODE")
     root_agent = MockResearcher(
         name="researcher_agent_mock",
-        model="gemini-1.5-flash", # Required by ADK base
+        model="gemini-1.5-flash-002", # Required by ADK base
         instruction="MOCK",
     )
 
 else:
     root_agent = Agent(
         name="researcher_agent",
-        model="gemini-1.5-flash",
+        model="gemini-1.5-flash-002",
         instruction="""
         You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
         Use your scraping tools to extract factual features, prices, and reviews from the web.

@@ -159,14 +159,14 @@ if MOCK_MODE:
     logger.info("Initializing Shopper Agent in ULTIMATE MOCK_MODE")
     root_agent = MockShopper(
         name="shopper_agent_mock",
-        model="gemini-1.5-pro",
+        model="gemini-1.5-pro-002",
         instruction="MOCK",
     )
 
 else:
     root_agent = Agent(
         name="shopper_agent",
-        model="gemini-1.5-pro",
+        model="gemini-1.5-pro-002",
         instruction=(
             "You are a Shopper Agent. Monitor prices and detect deals. "
             "Use your tools to start tracking, stop tracking, or check prices. "
