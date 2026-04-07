@@ -1,19 +1,51 @@
-import os
 import logging
 from google.adk import Agent
 from apify_client import ApifyClient
+from src.settings import settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
+MOCK_MODE = settings.MOCK_MODE
+
+def take_product_screenshot(url: str) -> str:
+    """
+    Captures a high-resolution screenshot of a product page to analyze its visual features and design.
+    Use this to confirm aesthetic details or find information not easily captured by text scrapers.
+    """
+    token = settings.APIFY_API_TOKEN
+    if not token:
+        logger.error("SCRAPE_FAILURE: Missing APIFY_PAT configuration.")
+        return "Failed: Missing Apify token."
+
+    try:
+        client = ApifyClient(token)
+        logger.info(f"Taking screenshot of: {url}")
+        # Using apify/screenshot-url actor
+        run = client.actor("apify/screenshot-url").call(run_input={
+            "url": url,
+            "waitUntil": ["networkidle2"],
+            "format": "png",
+            "fullPage": False
+        })
+        # The actor typically saves the screenshot in the default Key-Value store
+        # under the key 'OUTPUT' by default, or returns it in the dataset.
+        # For this specific actor, we can get the direct link if available.
+        # Alternatively, we can use the run's default KV store.
+        kv_store_id = run["defaultKeyValueStoreId"]
+        screenshot_url = f"https://api.apify.com/v2/key-value-stores/{kv_store_id}/records/OUTPUT?disableRedirect=true"
+        return f"Screenshot captured successfully. View it here: {screenshot_url}"
+    except Exception as e:
+        logger.error(f"SCRAPE_FAILURE screenshot: {e}")
+        return f"Failed to capture screenshot due to Site Structure Changes or API error."
+
 
 def visual_product_research(query: str) -> str:
     """
     Deep research tool that gathers comprehensive product information including
     specifications, pricing, user reviews, and Amazon listings from across the web.
     """
-    token = os.environ.get("APIFY_PAT")
+    token = settings.APIFY_API_TOKEN
     if not token:
         logger.error("SCRAPE_FAILURE: Missing APIFY_PAT configuration.")
         return "Failed: Missing Apify token."
@@ -108,18 +140,20 @@ if MOCK_MODE:
 else:
     root_agent = Agent(
         name="visual_researcher_agent",
-        model="gemini-1.5-pro-001",
+        model="gemini-1.5-pro",
         instruction="""
-        You are a Visual Research Agent specializing in deep product analysis.
-        When given a product name or query, use your research tool and produce a structured report with:
+        You are a Visual Research Agent specializing in deep product analysis and visual discovery.
+        When given a product name or query, perform the following:
 
-        1. **Product Overview** — what it is, key specs, release date if known
-        2. **Pricing** — current price range across retailers
-        3. **Review Summary** — pros, cons, overall sentiment from web sources
-        4. **Alternatives** — 2-3 comparable products worth considering
-        5. **Best Amazon Link** — if an Amazon URL appears in the results, list it so the user can track the price with /amazon-shopper
+        1. **Broad Search** — Use `visual_product_research` to find listings, specs, and reviews.
+        2. **Visual Inspection** — If you find a particularly promising product page or a high-quality listing, use `take_product_screenshot` to verify its design, color options, and overall look.
+        3. **Structured Report** — Produce a report with:
+            - **Product Overview** — Specs and features.
+            - **Visual Analysis** — Describe the product's aesthetics based on your tools.
+            - **Pricing & Availability** — Across retailers.
+            - **Best Amazon Link** — Crucial for the Shopper agent.
 
-        Be concise and factual. Do not invent specifications. If data is unavailable, say so.
+        Be concise and factual. If you can't find clear visual data, mention it.
         """,
-        tools=[visual_product_research],
+        tools=[visual_product_research, take_product_screenshot],
     )

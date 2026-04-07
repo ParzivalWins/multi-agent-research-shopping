@@ -1,21 +1,21 @@
-import os
 import json
 import logging
 from typing import Optional, Dict, Any
 from google.adk import Agent
 from apify_client import ApifyClient
 from google.cloud import storage
+from src.settings import settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
-BUCKET_NAME = os.environ.get("SHOPPER_STATE_BUCKET", "geminislackmulltiagentshop-shopper-state")
+MOCK_MODE = settings.MOCK_MODE
+BUCKET_NAME = settings.SHOPPER_STATE_BUCKET
 STATE_FILE = "shopper_state.json"
 
 
 def _get_price(url: str) -> Optional[float]:
-    token = os.environ.get("APIFY_PAT")
+    token = settings.APIFY_API_TOKEN
     if not token:
         return None
     try:

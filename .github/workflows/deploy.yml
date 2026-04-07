@@ -48,6 +48,8 @@ jobs:
           STAGE=$(mktemp -d)
           cp Dockerfile.researcher $STAGE/Dockerfile
           cp -r researcher_agent $STAGE/
+          cp -r src $STAGE/
+          cp requirements.txt $STAGE/
           gcloud run deploy researcher \
             --source $STAGE \
             --project=$PROJECT \
@@ -56,13 +58,15 @@ jobs:
             --clear-base-image \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
 
       - name: Deploy Shopper (ADK)
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.shopper $STAGE/Dockerfile
           cp -r shopper_agent $STAGE/
+          cp -r src $STAGE/
+          cp requirements.txt $STAGE/
           gcloud run deploy shopper \
             --source $STAGE \
             --project=$PROJECT \
@@ -71,13 +75,15 @@ jobs:
             --clear-base-image \
             --max-instances=5 \
             --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
 
       - name: Deploy Visual Researcher (ADK)
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.visual-researcher $STAGE/Dockerfile
           cp -r visual_researcher_agent $STAGE/
+          cp -r src $STAGE/
+          cp requirements.txt $STAGE/
           gcloud run deploy visual-researcher \
             --source $STAGE \
             --project=$PROJECT \
@@ -85,8 +91,8 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=3 \
-            --memory=512Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=true"
+            --memory=1Gi \
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
 
       - name: Upsert Cloud Scheduler daily-shopper job
         run: |

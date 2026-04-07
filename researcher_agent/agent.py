@@ -1,19 +1,19 @@
-import os
 import logging
 from google.adk import Agent
 from apify_client import ApifyClient
+from src.settings import settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-MOCK_MODE = os.environ.get("MOCK_MODE", "false").lower() == "true"
+MOCK_MODE = settings.MOCK_MODE
 
 def apify_product_search(query: str) -> str:
     """
     Search online for product details, reputation, and pricing using Apify Actors.
     Call this tool when researching products.
     """
-    token = os.environ.get("APIFY_PAT")
+    token = settings.APIFY_API_TOKEN
     if not token:
         logger.error("SCRAPE_FAILURE: Missing APIFY_PAT configuration.")
         return "Failed: Missing Apify token."

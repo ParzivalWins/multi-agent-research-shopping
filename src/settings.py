@@ -6,13 +6,15 @@ class Settings(BaseSettings):
     # App Settings
     APP_NAME: str = "MultiAgentResearchShopping"
     DEBUG: bool = False
+    MOCK_MODE: bool = Field(True, env="MOCK_MODE")
     
     # API Keys
     SLACK_BOT_TOKEN: Optional[str] = Field(None, env="SLACK_BOT_TOKEN")
     SLACK_SIGNING_SECRET: Optional[str] = Field(None, env="SLACK_SIGNING_SECRET")
-    APIFY_API_TOKEN: Optional[str] = Field(None, env="APIFY_API_TOKEN")
+    APIFY_API_TOKEN: Optional[str] = Field(None, env="APIFY_PAT")
     GOOGLE_CLOUD_PROJECT: str = Field("geminislackmulltiagentshop", env="GOOGLE_CLOUD_PROJECT")
     GEMINI_API_KEY: Optional[str] = Field(None, env="GEMINI_API_KEY")
+    SHOPPER_STATE_BUCKET: str = Field("geminislackmulltiagentshop-shopper-state", env="SHOPPER_STATE_BUCKET")
     
     # Celery / Redis
     # Cloud Run doesn't have localhost Redis. In production, provide REDIS_URL via env.
