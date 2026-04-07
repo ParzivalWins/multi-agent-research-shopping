@@ -54,7 +54,7 @@ class Researcher(BaseAgent):
 
 researcher_agent = Agent(
     name="researcher_agent",
-    model="gemini-1.5-flash",
+    model="gemini-1.5-flash-002",
     instruction="""
     You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
     Use your scraping tools to extract factual features, prices, and reviews from the web.
@@ -63,4 +63,3 @@ researcher_agent = Agent(
     tools=[apify_product_search]
 )
 
-root_agent = researcher_agent

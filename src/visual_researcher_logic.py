@@ -62,7 +62,7 @@ def visual_product_research(query: str) -> str:
 
 visual_researcher_agent = Agent(
     name="visual_researcher_agent",
-    model="gemini-2.0-flash",
+    model="gemini-1.5-pro-002",
     instruction="""
     You are a Visual Research Agent specializing in deep product analysis.
     When given a product name or query, use your research tool and produce a structured report with:
@@ -78,4 +78,3 @@ visual_researcher_agent = Agent(
     tools=[visual_product_research],
 )
 
-root_agent = visual_researcher_agent
