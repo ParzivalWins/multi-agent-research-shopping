@@ -133,14 +133,14 @@ if MOCK_MODE:
     logger.info("Initializing Visual Researcher Agent in ULTIMATE MOCK_MODE")
     root_agent = MockVisualResearcher(
         name="visual_researcher_agent_mock",
-        model="gemini-1.5-pro-002",
+        model="gemini-2.5-flash",
         instruction="MOCK",
     )
 
 else:
     root_agent = Agent(
         name="visual_researcher_agent",
-        model="gemini-1.5-pro-002",
+        model="gemini-2.5-flash",
         instruction="""
         You are a Visual Research Agent specializing in deep product analysis and visual discovery.
         When given a product name or query, perform the following:

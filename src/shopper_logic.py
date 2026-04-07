@@ -83,7 +83,7 @@ def check_prices() -> str:
 
 shopper_agent = Agent(
     name="shopper_agent",
-    model="gemini-1.5-pro-002",
+    model="gemini-2.5-flash",
     instruction=(
         "You are a Shopper Agent. Your task is to monitor prices and detect deals. "
         "Use your tools to start tracking, stop tracking, or check prices. "
