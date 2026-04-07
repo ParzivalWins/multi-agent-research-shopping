@@ -47,7 +47,7 @@ def test_slack_events_stop_tracking_interaction(mock_post):
     import json
     mock_res = MagicMock()
     mock_res.status_code = 200
-    mock_res.json.return_value = "Stopped tracking"
+    mock_res.json.return_value = {"id": "session123"}
     mock_post.return_value = mock_res
 
     payload = {
