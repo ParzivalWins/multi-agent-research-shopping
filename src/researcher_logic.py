@@ -31,8 +31,8 @@ def apify_product_search(query: str) -> str:
 
         # We query the universal search tool
         run_input = {
-            "queries": f"{query} reviews specific product",
-            "resultsPerPage": 5,
+            "queries": query,
+            "resultsPerPage": 10,
             "maxPagesPerQuery": 1
         }
         run = client.actor("apify/google-search-scraper").call(run_input=run_input)
@@ -57,7 +57,8 @@ researcher_agent = Agent(
     model="gemini-2.5-flash",
     instruction="""
     You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
-    Use your scraping tools to extract factual features, prices, and reviews from the web.
+    Do not make just one broad query. Make at least 2 or 3 distinct searches using your tool (e.g., '[Product] specifications', '[Product] price comparison', '[Product] pros and cons'). 
+    Synthesize the snippets from all these searches into a detailed, comprehensive report providing factual features, prices, and reviews.
     If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
     """,
     tools=[apify_product_search]
