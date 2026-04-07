@@ -98,6 +98,8 @@ I implemented `ContextCacheConfig` in the Researcher app definition with a `min_
 
 - **Date:** $(date +%Y-%m-%d)
 - **Learnings:**
+  - Implemented `ContextCacheConfig` for the `researcher_agent` to lower costs and reduce latency by reusing static instructions.
+  - Lowered the Cloud Run `--memory` limit for Researcher and Shopper agents from `512Mi` to `256Mi` in `.github/workflows/deploy.yml` to prevent GCP resource over-provisioning and adhere to lightweight Python agent deployment guidelines.
   - When decoupling ADK agents into microservices, they must be deployed with `adk deploy cloud_run`.
   - The Dispatcher gateway should communicate with these ADK services via HTTP POST requests to the `/run` endpoint.
   - The Shopper Agent leverages Google Cloud Storage for state persistence.
