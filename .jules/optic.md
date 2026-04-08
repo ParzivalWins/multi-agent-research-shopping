@@ -118,3 +118,8 @@ Learning: The Apify-based researcher was limited to structured DOM parsing, whic
 
 Action:
 I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
+## 2026-04-02 - [Optimization] Researcher Memory and Token Tuning
+Learning: The researcher agent was retrieving 10 results per query, leading to significant token bloat since it does multiple queries. Additionally, its Cloud Run instance could be optimized further if any over-provisioning existed. I reviewed the deployment pipeline and optimized the researcher.
+
+Action:
+Reduced `resultsPerPage` in `researcher_agent/agent.py` to 5 to save on input tokens. Note: The Visual Researcher memory must remain at 1Gi since it uses local Playwright.
