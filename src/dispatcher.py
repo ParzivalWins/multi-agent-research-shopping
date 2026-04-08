@@ -75,7 +75,7 @@ def _extract_text(adk_response) -> str:
 async def process_research(command_text: str, response_url: str):
     logger.info(f"Background task: Forwarding query to Research Agent: {command_text}")
     try:
-        async with httpx.AsyncClient(timeout=90.0) as client:
+        async with httpx.AsyncClient(timeout=300.0) as client:
             result = await _adk_run(client, RESEARCHER_URL, "researcher_agent", "slack-user", command_text)
             text_result = f"*Research Results:*\n{_extract_text(result)}"
     except Exception as e:
