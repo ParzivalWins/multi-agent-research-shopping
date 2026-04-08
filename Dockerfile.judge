@@ -1,0 +1,25 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install deps
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy necessary packages
+COPY judge_agent/ /app/judge_agent/
+COPY src/ /app/src/
+
+ENV PORT=8000
+ENV PYTHONPATH=/app
+ENV GOOGLE_GENAI_USE_VERTEXAI=1
+ENV GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop
+ENV GOOGLE_CLOUD_LOCATION=us-central1
+
+EXPOSE 8000
+
+# Use shell form for CMD to ensure $PORT is expanded by the shell
+CMD ["sh", "-c", "adk api_server --port ${PORT:-8000} --host 0.0.0.0 --log_level=info --trace_to_cloud /app"]

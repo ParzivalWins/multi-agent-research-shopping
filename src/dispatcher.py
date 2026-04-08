@@ -4,6 +4,12 @@ import logging
 from fastapi import FastAPI, Request, HTTPException
 from pydantic import BaseModel
 from datetime import datetime
+import json
+from google.cloud import storage
+from src.settings import settings
+
+BUCKET_NAME = settings.SHOPPER_STATE_BUCKET
+RESEARCH_DIR = "research_log"
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -22,6 +28,38 @@ class ResearchRequest(BaseModel):
     query: str
 
 from fastapi import BackgroundTasks
+
+def _save_research_log(query: str, report: str):
+    """Saves research findings to GCS for context sharing."""
+    try:
+        client = storage.Client()
+        bucket = client.bucket(BUCKET_NAME)
+        # Normalize name for filename
+        clean_name = "".join(c for c in query if c.isalnum() or c in (" ", "-", "_")).strip().replace(" ", "_")
+        blob = bucket.blob(f"{RESEARCH_DIR}/{clean_name}.json")
+        data = {
+            "query": query,
+            "timestamp": datetime.utcnow().isoformat(),
+            "report": report
+        }
+        blob.upload_from_string(json.dumps(data, indent=2), content_type="application/json")
+        logger.info(f"Saved research report for: {query}")
+    except Exception as e:
+        logger.error(f"Failed to save research log: {e}")
+
+def _get_latest_research(query: str) -> str:
+    """Attempts to retrieve the latest research for a query/url for context injection."""
+    try:
+        client = storage.Client()
+        bucket = client.bucket(BUCKET_NAME)
+        clean_name = "".join(c for c in query if c.isalnum() or c in (" ", "-", "_")).strip().replace(" ", "_")
+        blob = bucket.blob(f"{RESEARCH_DIR}/{clean_name}.json")
+        if blob.exists():
+            data = json.loads(blob.download_as_string())
+            return data.get("report", "")
+    except Exception as e:
+        logger.error(f"Failed to fetch research log: {e}")
+    return ""
 
 
 async def _adk_run(client: httpx.AsyncClient, base_url: str, app_name: str, user_id: str, message: str) -> list:
@@ -77,7 +115,10 @@ async def process_research(command_text: str, response_url: str):
     try:
         async with httpx.AsyncClient(timeout=300.0) as client:
             result = await _adk_run(client, RESEARCHER_URL, "researcher_agent", "slack-user", command_text)
-            text_result = f"*Research Results:*\n{_extract_text(result)}"
+            extracted_text = _extract_text(result)
+            text_result = f"*Research Results:*\n{extracted_text}"
+            # Persist for A2A handoff context
+            _save_research_log(command_text, extracted_text)
     except Exception as e:
         logger.error(f"Failed to reach Research Agent: {e}")
         text_result = f"Failed to perform research: {e}"
@@ -96,7 +137,10 @@ async def process_visual_research(command_text: str, response_url: str):
     try:
         async with httpx.AsyncClient(timeout=120.0) as client:
             result = await _adk_run(client, VISUAL_RESEARCHER_URL, "visual_researcher_agent", "slack-user", command_text)
-            text_result = f"*Visual Research Results:*\n{_extract_text(result)}"
+            extracted_text = _extract_text(result)
+            text_result = f"*Visual Research Results:*\n{extracted_text}"
+            # Persist for A2A handoff context
+            _save_research_log(command_text, extracted_text)
     except Exception as e:
         logger.error(f"Failed to reach Visual Research Agent: {e}")
         text_result = f"Failed to perform visual research: {e}"
@@ -148,9 +192,15 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
                         })
                 return
 
+
+        # Fetch research context if it exists
+        research_context = _get_latest_research(raw)
+        shopper_prompt = f"Start tracking {url} for channel {channel_id}"
+        if research_context:
+            shopper_prompt = f"Using this research context:\n{research_context}\n\n{shopper_prompt}"
+
         async with httpx.AsyncClient(timeout=60.0) as client:
-            events = await _adk_run(client, SHOPPER_URL, "shopper_agent", "slack-user",
-                                    f"Start tracking {url} for channel {channel_id}")
+            events = await _adk_run(client, SHOPPER_URL, "shopper_agent", "slack-user", shopper_prompt)
             result_text = _extract_text(events)
 
         # Send a Block Kit message with the Stop Tracking button

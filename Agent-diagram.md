@@ -2,21 +2,23 @@
 graph TD
     User((Slack User)) -- "/research or /visual-research" --> Dispatcher[Cloud Run: Dispatcher]
     
-    subgraph "Research Tier (Discovery & Optimization)"
-        Dispatcher -- "Prompt for product" --> Researcher[ADK: Researcher]
-        Dispatcher -- "URL for visual check" --> VResearcher[ADK: Visual Researcher]
-        Researcher -- "Finds Lowest Price / URL" --> Web((Web))
-        VResearcher -- "Screenshots / Price Discovery" --> Web
+    subgraph "Research Tier (Discovery)"
+        Dispatcher -- "1. Research Query" --> Researcher[ADK: Researcher]
+        Dispatcher -- "1. Visual Query" --> VResearcher[ADK: Visual Researcher]
+        Researcher -- "Save Results" --> GCS[(GCS: Research Log)]
+        VResearcher -- "Save Results" --> GCS
     end
 
-    Researcher -- "Optimized URL" --> Dispatcher
-    VResearcher -- "Verified URL" --> Dispatcher
-
     subgraph "Shopper Tier (Price Alerting)"
-        Dispatcher -- "2. Initialize Tracking" --> Shopper[ADK: Shopper]
-        User -- "/amazon-shopper [URL]" --> Dispatcher
+        Dispatcher -- "2. Initialize Tracking\n(with research context)" --> Shopper[ADK: Shopper]
+        Shopper -- "Read Context" --> GCS
         Shopper -- "Check Price" --> Amazon((Amazon))
-        Shopper -- "Persist State" --> GCS[(Google Cloud Storage)]
+        Shopper -- "Persist State" --> GCS
+    end
+
+    subgraph "Audit Tier (Review)"
+        Dispatcher -- "3. Review Tracking" --> Judge[ADK: Judge]
+        Judge -- "Evaluate Findings" --> GCS
     end
     
     subgraph "Automated Monitoring"
@@ -24,6 +26,7 @@ graph TD
         Dispatcher -- "check_prices()" --> Shopper
     end
     
-    Shopper -- "Price Alert if changed" --> Dispatcher
+    Shopper -- "Price Alert" --> Dispatcher
+    Judge -- "Quality Report" --> Dispatcher
     Dispatcher -- "Slack Notification" --> User
 ```
