@@ -61,11 +61,13 @@ def visual_product_research(query: str) -> str:
             "maxPagesPerQuery": 1,
         })
         for item in client.dataset(run["defaultDatasetId"]).iterate_items():
-            results.append(
-                f"Title: {item.get('title')}\n"
-                f"Description: {item.get('description')}\n"
-                f"URL: {item.get('url')}"
-            )
+            organic = item.get("organicResults", [])
+            for result in organic:
+                results.append(
+                    f"Title: {result.get('title')}\n"
+                    f"Description: {result.get('description')}\n"
+                    f"URL: {result.get('url')}"
+                )
     except Exception as e:
         logger.error(f"SCRAPE_FAILURE broad query: {e}")
 
@@ -78,11 +80,13 @@ def visual_product_research(query: str) -> str:
         })
         amazon_results = []
         for item in client.dataset(run2["defaultDatasetId"]).iterate_items():
-            amazon_results.append(
-                f"[Amazon] Title: {item.get('title')}\n"
-                f"Description: {item.get('description')}\n"
-                f"URL: {item.get('url')}"
-            )
+            organic = item.get("organicResults", [])
+            for result in organic:
+                amazon_results.append(
+                    f"[Amazon] Title: {result.get('title')}\n"
+                    f"Description: {result.get('description')}\n"
+                    f"URL: {result.get('url')}"
+                )
         if amazon_results:
             results.append("\n--- Amazon Listings ---")
             results.extend(amazon_results)
