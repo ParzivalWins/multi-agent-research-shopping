@@ -2,6 +2,8 @@ import json
 import logging
 from typing import Optional, Dict, Any
 from google.adk import Agent
+from google.adk.apps import App
+from google.adk.apps.app import ContextCacheConfig
 from apify_client import ApifyClient
 from google.cloud import storage
 from src.settings import settings
@@ -174,3 +176,12 @@ else:
         ),
         tools=[start_tracking, stop_tracking, check_prices],
     )
+
+app = App(
+    name="shopper_agent",
+    root_agent=root_agent,
+    context_cache_config=ContextCacheConfig(
+        ttl_seconds=1800,
+        min_tokens=2048
+    )
+)
