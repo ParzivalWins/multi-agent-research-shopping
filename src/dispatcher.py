@@ -22,6 +22,7 @@ app = FastAPI(title="Agent Dispatcher Gateway")
 RESEARCHER_URL = os.environ.get("RESEARCHER_URL", "https://researcher-372758856412.us-central1.run.app")
 SHOPPER_URL = os.environ.get("SHOPPER_URL", "https://shopper-372758856412.us-central1.run.app")
 VISUAL_RESEARCHER_URL = os.environ.get("VISUAL_RESEARCHER_URL", "https://visual-researcher-372758856412.us-central1.run.app")
+JUDGE_URL = os.environ.get("JUDGE_URL", "https://judge-372758856412.us-central1.run.app")
 SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN") or os.environ.get("SLACK_BOT_USER_AUTH_TOKEN")
 
 class ResearchRequest(BaseModel):
@@ -239,6 +240,49 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
             async with httpx.AsyncClient() as client:
                 await client.post(response_url, json={"text": f"Failed to start tracking: {e}"})
 
+async def process_review(command_text: str, channel_id: str, response_url: str):
+    logger.info(f"Background task: Running Judge Review for {command_text}")
+    try:
+        # 1. Get Research context
+        research_context = _get_latest_research(command_text)
+        if not research_context:
+            text_result = f"No research report found for *{command_text}*. Please run `/research {command_text}` first."
+        else:
+            # 2. Get Shopper state
+            client = storage.Client()
+            bucket = client.bucket(BUCKET_NAME)
+            blob = bucket.blob("shopper_state.json")
+            shopper_data = {}
+            if blob.exists():
+                shopper_data = json.loads(blob.download_as_string())
+            
+            # Filter shopper data for this channel
+            channel_tracking = {url: d for url, d in shopper_data.items() if d.get("channel") == channel_id}
+            shopper_state_str = json.dumps(channel_tracking, indent=2) if channel_tracking else "No items currently being tracked in this channel."
+
+            # 3. Call Judge
+            judge_prompt = (
+                f"Please review the following case:\n\n"
+                f"[Research Report]:\n{research_context}\n\n"
+                f"[Shopper State]:\n{shopper_state_str}"
+            )
+            
+            async with httpx.AsyncClient(timeout=60.0) as client:
+                events = await _adk_run(client, JUDGE_URL, "judge_agent", "slack-user", judge_prompt)
+                extracted_text = _extract_text(events)
+                text_result = f"*⚖️ Judge Verdict:*\n{extracted_text}"
+
+    except Exception as e:
+        logger.error(f"Failed to perform review: {e}")
+        text_result = f"Judge Review failed: {e}"
+
+    if response_url:
+        try:
+            async with httpx.AsyncClient() as client:
+                await client.post(response_url, json={"text": text_result})
+        except Exception as e:
+            logger.error(f"Failed to push judge result to response_url: {e}")
+
 @app.post("/trigger/daily-shopper")
 async def trigger_daily_shopper(background_tasks: BackgroundTasks):
     """
@@ -397,6 +441,13 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
             return {"text": "Please provide a product name: `/visual-research [product name]`"}
         background_tasks.add_task(process_visual_research, command_text, response_url)
         return {"text": f"Visual Research initialized for *{command_text}*. Deep analysis in progress..."}
+
+    # Handle /review
+    if command_name.lower() in ["/review"]:
+        if not command_text:
+            return {"text": "Please provide a query: `/review [product name]`"}
+        background_tasks.add_task(process_review, command_text, channel_id, response_url)
+        return {"text": f"Judge Review initialized for *{command_text}*. Auditing research vs shopper state..."}
 
     # Default to researcher (/research)
     if not command_text:

@@ -35,6 +35,13 @@
                 "description": "Deep product analysis with specs, pricing, reviews, and Amazon links",
                 "usage_hint": "[product name]",
                 "should_escape": false
+            },
+            {
+                "command": "/review",
+                "url": "https://dispatcher-n5nucwj4fa-uc.a.run.app/slack/events",
+                "description": "Audit shopping tracking vs research specifications",
+                "usage_hint": "[product name]",
+                "should_escape": false
             }
         ]
     },
