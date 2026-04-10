@@ -124,3 +124,9 @@ Learning: The `researcher_agent` was configured to retrieve 10 results per page 
 
 Action:
 I reduced `resultsPerPage` from 10 to 5 in `src/researcher_logic.py` and `researcher_agent/agent.py` to minimize input token bloat and reduce token costs during standard web search operations without losing essential context.
+
+## $(date +%Y-%m-%d) - [Optimization] ADK Core Resource Tuning
+Learning: I noticed the `apify/google-search-scraper` actor was configured with a high `resultsPerPage` value in multiple files (`src/researcher_logic.py`, `researcher_agent/agent.py`), resulting in excessive input token usage during API requests.
+
+Action:
+I optimized token costs by lowering the `resultsPerPage` to `5` in both `src/researcher_logic.py` and `researcher_agent/agent.py`.
