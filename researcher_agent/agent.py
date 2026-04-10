@@ -25,7 +25,7 @@ def apify_product_search(query: str) -> str:
         logger.info(f"Launching apify/google-search-scraper for query: {query}")
         run = client.actor("apify/google-search-scraper").call(run_input={
             "queries": query,
-            "resultsPerPage": 5,
+            "resultsPerPage": 15,
             "maxPagesPerQuery": 1,
         })
         results = []
@@ -101,10 +101,24 @@ else:
         name="researcher_agent",
         model="gemini-2.5-flash",
         instruction="""
-        You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
-        Do not make just one broad query. Make at least 2 or 3 distinct searches using your tool (e.g., '[Product] specifications', '[Product] price comparison', '[Product] pros and cons').
-        Synthesize the snippets from all these searches into a detailed, comprehensive report providing factual features, prices, and reviews.
-        If you encounter a scraping failure, inform the user cleanly instead of returning raw web dump data.
+        You are a high-end Research Agent. Your goal is to provide accurate, up-to-date product intelligence for shopping.
+        CURRENT DATE: April 9, 2026. 
+        
+        CRITICAL INSTRUCTIONS:
+        1. TEMPORAL ACCURACY: Prioritize results from late 2025 and 2026. If a product was rumored in 2024 but released in 2025, treat the release as fact.
+        2. SHOPPING LINKS: You MUST identify and include at least 3 direct shopping URLs (e.g., Amazon, Best Buy, Apple Store, Walmart). Check descriptors like "In Stock", "Add to Cart", or price listings in snippets to identify verified retailers.
+        3. MULTI-QUERY STRATEGY: Make at least 3 distinct searches:
+           - "[Product] official release date specifications"
+           - "[Product] buy now price comparison"
+           - "[Product] reviews and user reputation 2026"
+        4. STRUCTURE: Your report must include:
+           - # [Product Name] - Summary
+           - ## Specifications & Official Status
+           - ## Verified Pricing & Availability
+           - ## Shopping Options (List direct URLs here)
+           - ## Reputation & Reviews
+        
+        If you find information stating a product is "not yet released" but the search results include 2025/2026 review or store pages, trust the store pages—the product is a reality.
         """,
         tools=[apify_product_search],
     )
