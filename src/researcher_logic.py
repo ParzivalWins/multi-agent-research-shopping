@@ -32,7 +32,7 @@ def apify_product_search(query: str) -> str:
         # We query the universal search tool
         run_input = {
             "queries": query,
-            "resultsPerPage": 15,
+            "resultsPerPage": 5,
             "maxPagesPerQuery": 1
         }
         run = client.actor("apify/google-search-scraper").call(run_input=run_input)

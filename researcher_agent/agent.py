@@ -25,7 +25,7 @@ def apify_product_search(query: str) -> str:
         logger.info(f"Launching apify/google-search-scraper for query: {query}")
         run = client.actor("apify/google-search-scraper").call(run_input={
             "queries": query,
-            "resultsPerPage": 15,
+            "resultsPerPage": 5,
             "maxPagesPerQuery": 1,
         })
         results = []

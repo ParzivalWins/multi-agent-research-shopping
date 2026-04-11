@@ -124,3 +124,9 @@ Learning: The `researcher_agent` was configured to retrieve 10 results per page 
 
 Action:
 I reduced `resultsPerPage` from 10 to 5 in `src/researcher_logic.py` and `researcher_agent/agent.py` to minimize input token bloat and reduce token costs during standard web search operations without losing essential context.
+
+## 2026-04-11 - [Optimization] Researcher resultsPerPage & Judge Agent Memory Tuning
+Learning: The `researcher_agent` was still configured to retrieve 15 results per page in `src/researcher_logic.py` and `researcher_agent/agent.py` and Judge Agent in `deploy.yml` was overprovisioned with 512Mi of memory.
+
+Action:
+I reduced `resultsPerPage` from 15 to 5 in `src/researcher_logic.py` and `researcher_agent/agent.py` to further minimize input token bloat and reduce token costs. I also reduced the Judge Agent memory allocation in `.github/workflows/deploy.yml` from `512Mi` to `256Mi`.
