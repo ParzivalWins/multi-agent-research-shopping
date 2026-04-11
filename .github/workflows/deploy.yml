@@ -1,0 +1,66 @@
+name: Deploy Multi-Agent Shop
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: 'read'
+  id-token: 'write'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Auth to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: 'projects/372758856412/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'github-actions-deployer@geminislackmulltiagentshop.iam.gserviceaccount.com'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy Dispatcher (FastAPI)
+        run: |
+          gcloud run deploy dispatcher \
+            --source . \
+            --project=geminislackmulltiagentshop \
+            --region=us-central1 \
+            --allow-unauthenticated \
+            --clear-base-image \
+            --command="" \
+            --args="" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app" \
+            --max-instances=1 \
+            --memory=256Mi
+
+
+      - name: Deploy Researcher (ADK)
+        run: |
+          pip install google-adk
+          adk deploy cloud_run \
+            --project=geminislackmulltiagentshop \
+            --region=us-central1 \
+            --service_name=researcher \
+            --app_name=src.researcher \
+            --trace_to_cloud \
+            --log_level=info \
+            . \
+            -- --max-instances=5 --memory=256Mi --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"
+
+      - name: Deploy Shopper (ADK)
+        run: |
+          adk deploy cloud_run \
+            --project=geminislackmulltiagentshop \
+            --region=us-central1 \
+            --service_name=shopper \
+            --app_name=src.shopper \
+            --trace_to_cloud \
+            --log_level=info \
+            . \
+            -- --max-instances=5 --memory=256Mi --allow-unauthenticated --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }}"

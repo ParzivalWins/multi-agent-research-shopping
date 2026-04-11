@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+celery[redis]
+redis
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+google-adk
+python-multipart
+apify-client
