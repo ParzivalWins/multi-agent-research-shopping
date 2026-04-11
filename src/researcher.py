@@ -2,7 +2,6 @@ import os
 import logging
 from google.adk import Agent
 from google.adk.apps import App
-from google.adk.apps.app import ContextCacheConfig
 from src.settings import settings
 from apify_client import ApifyClient
 
@@ -56,7 +55,7 @@ class Researcher(BaseAgent):
 
 researcher_agent = Agent(
     name="researcher_agent",
-    model="gemini-1.5-flash",
+    model="gemini-2.5-flash",
     instruction="""
     You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
     Use your scraping tools to extract factual features, prices, and reviews from the web.
@@ -68,11 +67,7 @@ researcher_agent = Agent(
 # Implementation of ADK App as expected by 'adk deploy cloud_run'
 app = App(
     name="researcher",
-    root_agent=researcher_agent,
-    context_cache_config=ContextCacheConfig(
-        ttl_seconds=1800,
-        min_tokens=2048
-    )
+    root_agent=researcher_agent
 )
 
 # If run directly (for local testing/adk deploy)

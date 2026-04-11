@@ -116,3 +116,9 @@ Learning: The Apify-based researcher was limited to structured DOM parsing, whic
 
 Action:
 I architected a `VisualResearcherAgent` using Playwright for taking full-page screenshots and Gemini 2.5 Flash for multi-modal analysis. To keep costs down, screenshots are stored ephemerally in `/tmp` and deleted immediately after analysis, preventing the need for persistent Cloud Storage buckets. Site discovery is powered natively via Gemini's Search Grounding capabilities.
+
+## 2026-04-02 - [Optimization] Context Caching Re-evaluation and Model Upgrade
+Learning: `ContextCacheConfig` is not always beneficial. For agents with short instructions (like the Researcher agent with ~50 tokens), context caching is not cost-effective and creates unnecessary evaluation overhead because it does not cross the threshold to justify cache storage costs. Furthermore, `gemini-2.5-flash` offers better speed and accuracy than `gemini-1.5-flash` at a minor incremental cost.
+
+Action:
+I removed `ContextCacheConfig` from `src/researcher.py` and upgraded its model to `gemini-2.5-flash`. To ensure these insights are preserved, I also created `agents-cost-token-management.md` to document our token and resource management strategies.
