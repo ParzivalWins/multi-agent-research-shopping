@@ -65,6 +65,7 @@ jobs:
           STAGE=$(mktemp -d)
           cp Dockerfile.shopper $STAGE/Dockerfile
           cp -r shopper_agent $STAGE/
+          cp -r tools $STAGE/
           cp -r src $STAGE/
           cp requirements.txt $STAGE/
           gcloud run deploy shopper \
