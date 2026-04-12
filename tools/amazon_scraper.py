@@ -1,3 +1,16 @@
+"""
+Amazon Price Scraper — v1.1
+
+Multi-backend price extraction with waterfall strategy:
+  1. Gemini Search Grounding (free, no scraping)
+  2. Apify primary actor (pay-per-use, $5/mo free credits)
+  3. Apify fallback actor (pay-per-use)
+
+Backend controlled by PRICE_BACKEND env var:
+  - "grounding" (default): Gemini Search Grounding → Apify fallback
+  - "apify":               Apify-only (skip grounding)
+"""
+
 import os
 import re
 import logging
@@ -5,7 +18,11 @@ from typing import Optional
 
 from apify_client import ApifyClient
 
+from tools.google_price_fetcher import get_price_via_grounding
+
 logger = logging.getLogger(__name__)
+
+PRICE_BACKEND = os.environ.get("PRICE_BACKEND", "grounding")
 
 # ---------------------------------------------------------------------------
 # URL helpers
@@ -45,13 +62,13 @@ def _extract_price(item: dict) -> Optional[float]:
 
 
 # ---------------------------------------------------------------------------
-# Scraper runners
+# Apify actor runners (pay-per-use, no rental required)
 # ---------------------------------------------------------------------------
 
-def _run_scraply(client: ApifyClient, url: str) -> Optional[float]:
-    """Primary actor: scraply/amazon-product-scraper."""
+def _run_apify_primary(client: ApifyClient, url: str) -> Optional[float]:
+    """Primary actor: apify/amazon-product-scraper (Apify first-party, pay-per-use)."""
     try:
-        run = client.actor("scraply/amazon-product-scraper").call(run_input={
+        run = client.actor("apify/amazon-product-scraper").call(run_input={
             "startUrls": [{"url": url}],
             "currency": "USD",
             "country": "US",
@@ -65,14 +82,14 @@ def _run_scraply(client: ApifyClient, url: str) -> Optional[float]:
             return None
         return _extract_price(items[0])
     except Exception as e:
-        logger.warning(f"scraply actor failed: {e}")
+        logger.warning(f"apify primary actor failed: {e}")
         return None
 
 
-def _run_junglee(client: ApifyClient, url: str) -> Optional[float]:
-    """Fallback actor: junglee/amazon-crawler."""
+def _run_apify_fallback(client: ApifyClient, url: str) -> Optional[float]:
+    """Fallback actor: epctex/amazon-scraper (community, pay-per-use)."""
     try:
-        run = client.actor("junglee/amazon-crawler").call(run_input={
+        run = client.actor("epctex/amazon-scraper").call(run_input={
             "startUrls": [{"url": url}],
             "proxyConfiguration": {"useApifyProxy": True},
             "maxItems": 1,
@@ -84,7 +101,7 @@ def _run_junglee(client: ApifyClient, url: str) -> Optional[float]:
             return None
         return _extract_price(items[0])
     except Exception as e:
-        logger.warning(f"junglee actor failed: {e}")
+        logger.warning(f"apify fallback actor failed: {e}")
         return None
 
 
@@ -94,40 +111,51 @@ def _run_junglee(client: ApifyClient, url: str) -> Optional[float]:
 
 def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[float]:
     """
-    Scrapes the Amazon product URL to find the current price using Apify.
-    Returns the price as a float, or None if it fails.
+    Fetches the current Amazon product price using a waterfall strategy.
 
-    Strategy:
-      1.  Try primary actor with the original URL.
-      2.  If that fails and the URL has SEO slugs, retry with the
-          canonical /dp/ASIN URL.
-      3.  If still failing, fall back to the junglee/amazon-crawler actor.
+    When PRICE_BACKEND="grounding" (default):
+      1.  Gemini Search Grounding (free, no scraping)
+      2.  Apify primary actor, original URL
+      3.  Apify primary actor, canonical /dp/ASIN URL (if different)
+      4.  Apify fallback actor
+
+    When PRICE_BACKEND="apify":
+      Skips grounding, uses Apify actors only (steps 2-4 above).
     """
+    canonical = _normalize_amazon_url(url)
+
+    # --- Tier 1: Gemini Search Grounding ---
+    if PRICE_BACKEND == "grounding":
+        price = get_price_via_grounding(canonical)
+        if price is not None:
+            return price
+        logger.info("Grounding did not return a price. Falling back to Apify.")
+
+    # --- Tier 2+: Apify actors ---
     token = apify_token or os.environ.get("APIFY_PAT")
     if not token:
-        logger.error("SCRAPE_FAILURE: Missing APIFY_PAT")
+        logger.error("SCRAPE_FAILURE: Missing APIFY_PAT and grounding failed")
         return None
 
     client = ApifyClient(token)
-    canonical = _normalize_amazon_url(url)
 
-    # --- Attempt 1: primary actor, original URL ---
-    price = _run_scraply(client, url)
+    # Attempt: primary actor, original URL
+    price = _run_apify_primary(client, url)
     if price is not None:
         return price
 
-    # --- Attempt 2: primary actor, canonical URL (if different) ---
+    # Attempt: primary actor, canonical URL (if different)
     if canonical != url:
-        logger.info(f"Retrying scraply with canonical URL: {canonical}")
-        price = _run_scraply(client, canonical)
+        logger.info(f"Retrying apify primary with canonical URL: {canonical}")
+        price = _run_apify_primary(client, canonical)
         if price is not None:
             return price
 
-    # --- Attempt 3: fallback actor ---
-    logger.info("Primary actor failed. Falling back to junglee/amazon-crawler")
-    price = _run_junglee(client, canonical)
+    # Attempt: fallback actor
+    logger.info("Primary actor failed. Falling back to epctex/amazon-scraper")
+    price = _run_apify_fallback(client, canonical)
     if price is not None:
         return price
 
-    logger.error(f"SCRAPE_FAILURE: All actors failed for {url}")
+    logger.error(f"SCRAPE_FAILURE: All backends failed for {url}")
     return None

@@ -29,9 +29,9 @@ flowchart TD
 
         subgraph CloudRun["Cloud Run Services"]
             DISP["Dispatcher\nFastAPI gateway\n(port 8080)"]
-            RES["Researcher Agent\nADK api_server\ngemini-2.0-flash\n(port 8000)"]
-            SHOP["Shopper Agent\nADK api_server\ngemini-2.0-flash\n(port 8000)"]
-            VR["Visual Researcher Agent\nADK api_server\ngemini-2.0-flash\n(port 8000)"]
+            RES["Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
+            SHOP["Shopper Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
+            VR["Visual Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
         end
 
         subgraph Storage["Storage"]
@@ -45,12 +45,12 @@ flowchart TD
         end
 
         SCHED["Cloud Scheduler\ndaily-amazon-shopper\n0 9 * * *"]
-        VERTEX["Vertex AI\nGemini 2.0 Flash\n(service account auth)"]
+        VERTEX["Vertex AI\nGemini 2.5 Flash\n+ Search Grounding\n(service account auth)"]
     end
 
     %% External APIs
     subgraph External["External APIs"]
-        APIFY["Apify\napify/google-search-scraper\nscraply/amazon-product-scraper"]
+        APIFY["Apify\napify/amazon-product-scraper\nepctex/amazon-scraper\n(pay-per-use fallback)"]
     end
 
     %% Flow: user → Slack → Dispatcher
@@ -69,7 +69,8 @@ flowchart TD
     %% Agents → External
     RES -->|search queries| APIFY
     VR -->|search + amazon queries| APIFY
-    SHOP -->|amazon product URL| APIFY
+    SHOP -->|"Tier 1: Search Grounding"| VERTEX
+    SHOP -->|"Tier 2-3: Apify fallback"| APIFY
 
     %% Agents → Vertex AI
     RES <-->|LLM inference| VERTEX
@@ -109,8 +110,8 @@ flowchart TD
 |---|---|---|---|
 | `/research [product]` | `process_research()` | Researcher | `apify/google-search-scraper` |
 | `/visual-research [product]` | `process_visual_research()` | Visual Researcher | `apify/google-search-scraper` (×2: broad + Amazon) |
-| `/amazon-shopper [url]` | `process_shopper_tracking()` path 1 | Shopper | `scraply/amazon-product-scraper` + GCS |
-| `/amazon-shopper [name]` | `process_shopper_tracking()` path 2 | Researcher → Shopper | Researcher finds Amazon URL, Shopper tracks it |
+| `/amazon-shopper [url]` | `process_shopper_tracking()` path 1 | Shopper | Gemini Search Grounding → `apify/amazon-product-scraper` → `epctex/amazon-scraper` + GCS |
+| `/amazon-shopper [name]` | `process_shopper_tracking()` path 2 | Researcher → Shopper | Researcher finds Amazon URL, Shopper tracks with waterfall |
 | Stop Tracking button | block_actions handler | Shopper | GCS state deletion |
 | Cloud Scheduler (9 AM) | `POST /trigger/daily-shopper` | Shopper | Price check all tracked products → `chat.postMessage` |
 ```
