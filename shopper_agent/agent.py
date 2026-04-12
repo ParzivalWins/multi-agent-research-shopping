@@ -49,9 +49,9 @@ def _extract_price(item: dict) -> Optional[float]:
 
 
 def _run_apify_primary(client: ApifyClient, url: str) -> Optional[float]:
-    """Primary actor: apify/amazon-product-scraper (first-party, pay-per-use)."""
+    """Primary actor: junglee/amazon-crawler (Amazon product scraper, pay-per-use)."""
     try:
-        run = client.actor("apify/amazon-product-scraper").call(run_input={
+        run = client.actor("junglee/amazon-crawler").call(run_input={
             "startUrls": [{"url": url}],
             "currency": "USD",
             "country": "US",
@@ -70,9 +70,9 @@ def _run_apify_primary(client: ApifyClient, url: str) -> Optional[float]:
 
 
 def _run_apify_fallback(client: ApifyClient, url: str) -> Optional[float]:
-    """Fallback actor: epctex/amazon-scraper (community, pay-per-use)."""
+    """Fallback actor: apify/e-commerce-scraping-tool (first-party, PPE)."""
     try:
-        run = client.actor("epctex/amazon-scraper").call(run_input={
+        run = client.actor("apify/e-commerce-scraping-tool").call(run_input={
             "startUrls": [{"url": url}],
             "proxyConfiguration": {"useApifyProxy": True},
             "maxItems": 1,
@@ -123,7 +123,7 @@ def _get_price(url: str) -> Optional[float]:
             return price
 
     # Attempt: fallback actor
-    logger.info("Primary actor failed. Falling back to epctex/amazon-scraper")
+    logger.info("Primary actor failed. Falling back to apify/e-commerce-scraping-tool")
     price = _run_apify_fallback(client, canonical)
     if price is not None:
         return price

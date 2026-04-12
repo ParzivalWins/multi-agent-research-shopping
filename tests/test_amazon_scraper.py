@@ -140,13 +140,13 @@ def test_get_amazon_price_no_items_falls_back():
     with patch("tools.amazon_scraper.ApifyClient") as MockClient:
         mock_client_instance = MockClient.return_value
 
-        # First call (apify primary) returns empty, second (epctex fallback) returns price
+        # First call (junglee primary) returns empty, second (ecommerce fallback) returns price
         primary_run = {"defaultDatasetId": "ds_primary"}
         fallback_run = {"defaultDatasetId": "ds_fallback"}
 
         mock_client_instance.actor.return_value.call.side_effect = [
-            primary_run,    # apify primary attempt
-            fallback_run,   # epctex fallback
+            primary_run,    # junglee primary attempt
+            fallback_run,   # e-commerce-scraping-tool fallback
         ]
 
         empty_dataset = MagicMock()
