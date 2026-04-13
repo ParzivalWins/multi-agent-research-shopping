@@ -15,7 +15,7 @@ env:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -35,6 +35,7 @@ jobs:
           RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://researcher-n5nucwj4fa-uc.a.run.app")
           VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://visual-researcher-n5nucwj4fa-uc.a.run.app")
           JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://judge-n5nucwj4fa-uc.a.run.app")
+          DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy dispatcher \
             --source . \
             --project=$PROJECT \
@@ -45,7 +46,8 @@ jobs:
             --args="" \
             --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL}" \
             --max-instances=1 \
-            --memory=256Mi
+            --memory=256Mi \
+            --tag=$DEPLOY_TAG
 
       - name: Deploy Researcher (ADK)
         run: |
@@ -54,6 +56,7 @@ jobs:
           cp -r researcher_agent $STAGE/
           cp -r src $STAGE/
           cp requirements.txt $STAGE/
+          DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy researcher \
             --source $STAGE \
             --project=$PROJECT \
@@ -62,7 +65,8 @@ jobs:
             --clear-base-image \
             --max-instances=5 \
             --memory=256Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
+            --tag=$DEPLOY_TAG
 
       - name: Deploy Shopper (ADK)
         run: |
@@ -72,6 +76,7 @@ jobs:
           cp -r tools $STAGE/
           cp -r src $STAGE/
           cp requirements.txt $STAGE/
+          DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy shopper \
             --source $STAGE \
             --project=$PROJECT \
@@ -80,7 +85,8 @@ jobs:
             --clear-base-image \
             --max-instances=5 \
             --memory=256Mi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
+            --tag=$DEPLOY_TAG
 
       - name: Deploy Visual Researcher (ADK)
         run: |
@@ -89,6 +95,7 @@ jobs:
           cp -r visual_researcher_agent $STAGE/
           cp -r src $STAGE/
           cp requirements.txt $STAGE/
+          DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy visual-researcher \
             --source $STAGE \
             --project=$PROJECT \
@@ -97,7 +104,8 @@ jobs:
             --clear-base-image \
             --max-instances=3 \
             --memory=1Gi \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false"
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
+            --tag=$DEPLOY_TAG
 
       - name: Deploy Judge (ADK)
         run: |
@@ -106,6 +114,7 @@ jobs:
           cp -r judge_agent $STAGE/
           cp -r src $STAGE/
           cp requirements.txt $STAGE/
+          DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy judge \
             --source $STAGE \
             --project=$PROJECT \
@@ -114,7 +123,8 @@ jobs:
             --clear-base-image \
             --max-instances=3 \
             --memory=256Mi \
-            --set-env-vars="GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION"
+            --set-env-vars="GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION" \
+            --tag=$DEPLOY_TAG
 
       - name: Upsert Cloud Scheduler daily-shopper job
         run: |
