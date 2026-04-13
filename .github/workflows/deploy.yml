@@ -31,6 +31,10 @@ jobs:
 
       - name: Deploy Dispatcher (FastAPI)
         run: |
+          SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://shopper-n5nucwj4fa-uc.a.run.app")
+          RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://researcher-n5nucwj4fa-uc.a.run.app")
+          VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://visual-researcher-n5nucwj4fa-uc.a.run.app")
+          JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://judge-n5nucwj4fa-uc.a.run.app")
           gcloud run deploy dispatcher \
             --source . \
             --project=$PROJECT \
@@ -39,7 +43,7 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=https://researcher-372758856412.us-central1.run.app,SHOPPER_URL=https://shopper-372758856412.us-central1.run.app,VISUAL_RESEARCHER_URL=https://visual-researcher-372758856412.us-central1.run.app,JUDGE_URL=https://judge-372758856412.us-central1.run.app" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL}" \
             --max-instances=1 \
             --memory=256Mi
 
