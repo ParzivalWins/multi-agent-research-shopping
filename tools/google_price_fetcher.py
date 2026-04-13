@@ -53,12 +53,24 @@ def get_price_via_grounding(url: str) -> Optional[float]:
             location=os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"),
         )
 
-        prompt = (
-            f"What is the exact current selling price in USD for the Amazon product "
-            f"at this URL: {url} ? "
-            "Reply with ONLY the numeric dollar price (e.g. 799.00). "
-            "Do not include a dollar sign, currency label, or any other text."
-        )
+        # Extract ASIN for a more targeted search query
+        asin_match = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", url)
+        if asin_match:
+            asin = asin_match.group(1)
+            prompt = (
+                f"Search Google Shopping for the Amazon product with ASIN {asin} "
+                f"(URL: {url}). "
+                "What is the exact current selling price in USD on Amazon.com? "
+                "Reply with ONLY the numeric dollar amount (e.g. 799.00). "
+                "No dollar sign, no text, just the number."
+            )
+        else:
+            prompt = (
+                f"What is the exact current selling price in USD for the Amazon product "
+                f"at this URL: {url} ? "
+                "Reply with ONLY the numeric dollar price (e.g. 799.00). "
+                "Do not include a dollar sign, currency label, or any other text."
+            )
 
         response = client.models.generate_content(
             model="gemini-2.5-flash",

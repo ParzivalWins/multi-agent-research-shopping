@@ -31,14 +31,28 @@ def _normalize_amazon_url(url: str) -> str:
 
 def _extract_price(item: dict) -> Optional[float]:
     """Try several known keys to pull a numeric price from Apify output."""
-    for key in ("price", "sale_price", "current_price", "price_raw"):
+    # Direct numeric keys (most actors)
+    for key in ("price", "sale_price", "current_price", "price_raw",
+                "finalPrice", "currentPrice", "salePrice", "regularPrice"):
         val = item.get(key)
         if val is not None:
             try:
                 return float(val)
             except (TypeError, ValueError):
                 continue
-    price_str = item.get("price_string") or item.get("priceString") or ""
+    # Nested offers array (e-commerce-scraping-tool format)
+    offers = item.get("offers") or []
+    if isinstance(offers, list) and offers:
+        for offer in offers:
+            val = offer.get("price") if isinstance(offer, dict) else None
+            if val is not None:
+                try:
+                    return float(val)
+                except (TypeError, ValueError):
+                    continue
+    # Formatted string fallback
+    price_str = (item.get("price_string") or item.get("priceString")
+                 or item.get("priceFormatted") or "")
     cleaned = re.sub(r"[^\d.]", "", str(price_str))
     if cleaned:
         try:
@@ -48,34 +62,13 @@ def _extract_price(item: dict) -> Optional[float]:
     return None
 
 
-def _run_apify_primary(client: ApifyClient, url: str) -> Optional[float]:
-    """Primary actor: junglee/amazon-crawler (Amazon product scraper, pay-per-use)."""
-    try:
-        run = client.actor("junglee/amazon-crawler").call(run_input={
-            "startUrls": [{"url": url}],
-            "currency": "USD",
-            "country": "US",
-            "proxyConfig": {"useApifyProxy": True},
-            "maxItems": 1,
-        })
-        if not run or not run.get("defaultDatasetId"):
-            return None
-        items = client.dataset(run["defaultDatasetId"]).list_items().items
-        if not items:
-            return None
-        return _extract_price(items[0])
-    except Exception as e:
-        logger.warning(f"apify primary actor failed: {e}")
-        return None
-
-
-def _run_apify_fallback(client: ApifyClient, url: str) -> Optional[float]:
-    """Fallback actor: apify/e-commerce-scraping-tool (first-party, PPE)."""
+def _run_apify_ecommerce(client: ApifyClient, url: str) -> Optional[float]:
+    """apify/e-commerce-scraping-tool — PPE, no rental required.
+    Uses detailsUrls (not startUrls) per the actor's input schema."""
     try:
         run = client.actor("apify/e-commerce-scraping-tool").call(run_input={
-            "startUrls": [{"url": url}],
-            "proxyConfiguration": {"useApifyProxy": True},
-            "maxItems": 1,
+            "detailsUrls": [{"url": url}],
+            "maxProductResults": 1,
         })
         if not run or not run.get("defaultDatasetId"):
             return None
@@ -84,7 +77,7 @@ def _run_apify_fallback(client: ApifyClient, url: str) -> Optional[float]:
             return None
         return _extract_price(items[0])
     except Exception as e:
-        logger.warning(f"apify fallback actor failed: {e}")
+        logger.warning(f"apify/e-commerce-scraping-tool failed: {e}")
         return None
 
 
@@ -98,33 +91,18 @@ def _get_price(url: str) -> Optional[float]:
             price = get_price_via_grounding(canonical)
             if price is not None:
                 return price
-            logger.info("Grounding did not return a price. Falling back to Apify.")
+            logger.info("Grounding returned no price. Falling back to Apify.")
         except Exception as e:
-            logger.warning(f"Grounding import/call failed: {e}")
+            logger.warning(f"Grounding failed: {e}")
 
-    # --- Tier 2+: Apify actors (pay-per-use) ---
+    # --- Tier 2: apify/e-commerce-scraping-tool (PPE, no rental) ---
     token = settings.APIFY_API_TOKEN
     if not token:
         logger.error("SCRAPE_FAILURE: Missing APIFY_API_TOKEN and grounding failed")
         return None
 
     client = ApifyClient(token)
-
-    # Attempt: primary actor, original URL
-    price = _run_apify_primary(client, url)
-    if price is not None:
-        return price
-
-    # Attempt: primary actor, canonical URL (if different)
-    if canonical != url:
-        logger.info(f"Retrying apify primary with canonical URL: {canonical}")
-        price = _run_apify_primary(client, canonical)
-        if price is not None:
-            return price
-
-    # Attempt: fallback actor
-    logger.info("Primary actor failed. Falling back to apify/e-commerce-scraping-tool")
-    price = _run_apify_fallback(client, canonical)
+    price = _run_apify_ecommerce(client, canonical)
     if price is not None:
         return price
 

@@ -135,32 +135,23 @@ def test_get_amazon_price_missing_token():
 
 
 @patch("tools.amazon_scraper.PRICE_BACKEND", "apify")
-def test_get_amazon_price_no_items_falls_back():
-    """When primary actor returns nothing, the fallback actor should be tried."""
+def test_get_amazon_price_ecommerce_tool_returns_price():
+    """apify/e-commerce-scraping-tool uses detailsUrls and returns a price."""
     with patch("tools.amazon_scraper.ApifyClient") as MockClient:
         mock_client_instance = MockClient.return_value
 
-        # First call (junglee primary) returns empty, second (ecommerce fallback) returns price
-        primary_run = {"defaultDatasetId": "ds_primary"}
-        fallback_run = {"defaultDatasetId": "ds_fallback"}
+        run = {"defaultDatasetId": "ds_ecommerce"}
+        mock_client_instance.actor.return_value.call.return_value = run
 
-        mock_client_instance.actor.return_value.call.side_effect = [
-            primary_run,    # junglee primary attempt
-            fallback_run,   # e-commerce-scraping-tool fallback
-        ]
-
-        empty_dataset = MagicMock()
-        empty_dataset.list_items.return_value.items = []
-
-        fallback_dataset = MagicMock()
-        fallback_dataset.list_items.return_value.items = [{"price": 699.99}]
-
-        mock_client_instance.dataset.side_effect = lambda ds_id: (
-            fallback_dataset if ds_id == "ds_fallback" else empty_dataset
-        )
+        dataset = MagicMock()
+        dataset.list_items.return_value.items = [{"finalPrice": 699.99}]
+        mock_client_instance.dataset.return_value = dataset
 
         price = get_amazon_price("https://www.amazon.com/dp/B0FQFHVZYL", "fake_token")
         assert price == 699.99
+        # Verify correct actor and input key were used
+        call_args = mock_client_instance.actor.return_value.call.call_args
+        assert call_args[1]["run_input"].get("detailsUrls") is not None
 
 
 @patch("tools.amazon_scraper.PRICE_BACKEND", "apify")
