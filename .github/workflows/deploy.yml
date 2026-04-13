@@ -15,7 +15,8 @@ env:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
