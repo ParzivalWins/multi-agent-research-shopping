@@ -124,3 +124,9 @@ Learning: The `researcher_agent` was configured to retrieve 10 results per page 
 
 Action:
 I reduced `resultsPerPage` from 10 to 5 in `src/researcher_logic.py` and `researcher_agent/agent.py` to minimize input token bloat and reduce token costs during standard web search operations without losing essential context.
+
+## 2026-04-13 - [Optimization] Researcher Context Caching Removal
+Learning: Context caching with `ContextCacheConfig` is not cost-effective for short static prompts because the cache storage costs and evaluation overhead exceed the minor token savings. The `researcher_agent` static instruction prompt was well under the 2048 token threshold required for caching to be beneficial.
+
+Action:
+I removed `ContextCacheConfig` from `researcher_agent/agent.py`'s `App` initialization. This prevents unnecessary evaluation overhead and reduces total GCP/token costs, adhering to the lean token management guidelines.
