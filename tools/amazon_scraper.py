@@ -3,8 +3,7 @@ Amazon Price Scraper — v1.1
 
 Multi-backend price extraction with waterfall strategy:
   1. Gemini Search Grounding (free, no scraping)
-  2. Apify primary actor (pay-per-use, $5/mo free credits)
-  3. Apify fallback actor (pay-per-use)
+  2. Apify e-commerce-scraping-tool (pay-per-use, fallback)
 
 Backend controlled by PRICE_BACKEND env var:
   - "grounding" (default): Gemini Search Grounding → Apify fallback
@@ -15,18 +14,12 @@ import os
 import re
 import logging
 from typing import Optional
-
 from apify_client import ApifyClient
-
 from tools.google_price_fetcher import get_price_via_grounding
 
 logger = logging.getLogger(__name__)
 
 PRICE_BACKEND = os.environ.get("PRICE_BACKEND", "grounding")
-
-# ---------------------------------------------------------------------------
-# URL helpers
-# ---------------------------------------------------------------------------
 
 _ASIN_RE = re.compile(r"/(?:dp|gp/product)/([A-Z0-9]{10})")
 
@@ -36,98 +29,103 @@ def _normalize_amazon_url(url: str) -> str:
     m = _ASIN_RE.search(url)
     if m:
         return f"https://www.amazon.com/dp/{m.group(1)}"
-    return url  # fallback: return as-is
+    return url
+
+
+def _run_apify_ecommerce(url: str, token: Optional[str] = None) -> dict:
+    """Run the apify/e-commerce-scraping-tool (PPE Actor)."""
+    token = token or os.environ.get("APIFY_API_TOKEN") or os.environ.get("APIFY_PAT")
+    if not token:
+        logger.error("APIFY_API_TOKEN/PAT not set")
+        return {}
+
+    try:
+        client = ApifyClient(token)
+        # The e-commerce-scraping-tool uses 'productDetailUrls' as an array of strings
+        run_input = {
+            "productDetailUrls": [url],
+            "maxProductResults": 1,
+        }
+        logger.info(f"Calling Apify e-commerce-scraping-tool with input: {run_input}")
+        run = client.actor("apify/e-commerce-scraping-tool").call(run_input=run_input)
+        
+        results = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+        return results[0] if results else {}
+    except Exception as e:
+        logger.error(f"Apify ecommerce failed: {e}")
+        return {}
 
 
 def _extract_price(item: dict) -> Optional[float]:
-    """Try several known keys to pull a numeric price from Apify output."""
-    for key in ("price", "sale_price", "current_price", "price_raw",
-                "finalPrice", "currentPrice", "salePrice", "regularPrice"):
+    """Robust numeric price extraction from diverse scraping outputs."""
+    if not item:
+        return None
+
+    # List of potential keys where price might hide
+    price_keys = [
+        "currentPrice", "price", "finalPrice", "listPrice", "priceValue",
+        "regularPrice", "salePrice", "price_raw", "sale_price"
+    ]
+    
+    # 1. Direct key search
+    for key in price_keys:
         val = item.get(key)
         if val is not None:
             try:
-                return float(val)
-            except (TypeError, ValueError):
+                cleaned = re.sub(r"[^\d.]", "", str(val))
+                if cleaned:
+                    return float(cleaned)
+            except (ValueError, TypeError):
                 continue
-    offers = item.get("offers") or []
+
+    # 2. Nested 'offers' search
+    offers = item.get("offers", [])
     if isinstance(offers, list) and offers:
-        for offer in offers:
-            val = offer.get("price") if isinstance(offer, dict) else None
-            if val is not None:
+        main_offer = offers[0]
+        for key in ["price", "currentPrice"]:
+            val = main_offer.get(key)
+            if val:
                 try:
-                    return float(val)
-                except (TypeError, ValueError):
+                    cleaned = re.sub(r"[^\d.]", "", str(val))
+                    if cleaned:
+                        return float(cleaned)
+                except (ValueError, TypeError):
                     continue
-    price_str = (item.get("price_string") or item.get("priceString")
-                 or item.get("priceFormatted") or "")
-    cleaned = re.sub(r"[^\d.]", "", str(price_str))
-    if cleaned:
-        try:
-            return float(cleaned)
-        except ValueError:
-            pass
+
+    # 3. Formatted string search (priceString, priceFormatted)
+    for key in ["priceString", "priceFormatted", "price_string"]:
+        val = item.get(key)
+        if val:
+            try:
+                cleaned = re.sub(r"[^\d.]", "", str(val))
+                if cleaned:
+                    return float(cleaned)
+            except (ValueError, TypeError):
+                continue
+
     return None
 
 
-# ---------------------------------------------------------------------------
-# Apify actor runners (pay-per-use, no rental required)
-# ---------------------------------------------------------------------------
-
-def _run_apify_ecommerce(client: ApifyClient, url: str) -> Optional[float]:
-    """apify/e-commerce-scraping-tool — PPE, no rental required.
-    Uses detailsUrls per the actor's actual input schema."""
-    try:
-        run = client.actor("apify/e-commerce-scraping-tool").call(run_input={
-            "detailsUrls": [{"url": url}],
-            "maxProductResults": 1,
-        })
-        if not run or not run.get("defaultDatasetId"):
-            return None
-        items = client.dataset(run["defaultDatasetId"]).list_items().items
-        if not items:
-            return None
-        return _extract_price(items[0])
-    except Exception as e:
-        logger.warning(f"apify/e-commerce-scraping-tool failed: {e}")
-        return None
-
-
-# ---------------------------------------------------------------------------
-# Public API
-# ---------------------------------------------------------------------------
-
 def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[float]:
     """
-    Fetches the current Amazon product price using a waterfall strategy.
-
-    When PRICE_BACKEND="grounding" (default):
-      1.  Gemini Search Grounding (free, no scraping)
-      2.  Apify primary actor, original URL
-      3.  Apify primary actor, canonical /dp/ASIN URL (if different)
-      4.  Apify fallback actor
-
-    When PRICE_BACKEND="apify":
-      Skips grounding, uses Apify actors only (steps 2-4 above).
+    Standard entry point for Amazon price scraping.
+    Waterfall: Grounding -> Apify E-commerce Scraper.
     """
     canonical = _normalize_amazon_url(url)
-
-    # --- Tier 1: Gemini Search Grounding ---
+    
+    # Tier 1: Grounding
     if PRICE_BACKEND == "grounding":
-        price = get_price_via_grounding(canonical)
-        if price is not None:
-            return price
-        logger.info("Grounding did not return a price. Falling back to Apify.")
+        try:
+            price = get_price_via_grounding(canonical)
+            if price is not None:
+                return price
+            logger.info("Grounding did not return a price. Falling back to Apify.")
+        except Exception as e:
+            logger.warning(f"Grounding failed in tool: {e}")
 
-    # --- Tier 2+: Apify actors ---
-    token = apify_token or os.environ.get("APIFY_PAT")
-    if not token:
-        logger.error("SCRAPE_FAILURE: Missing APIFY_PAT and grounding failed")
-        return None
-
-    client = ApifyClient(token)
-    price = _run_apify_ecommerce(client, canonical)
-    if price is not None:
-        return price
-
-    logger.error(f"SCRAPE_FAILURE: All backends failed for {url}")
+    # Tier 2: Apify
+    item = _run_apify_ecommerce(canonical, apify_token)
+    if item:
+        return _extract_price(item)
+    
     return None
