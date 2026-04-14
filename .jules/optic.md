@@ -124,3 +124,10 @@ Learning: The `researcher_agent` was configured to retrieve 10 results per page 
 
 Action:
 I reduced `resultsPerPage` from 10 to 5 in `src/researcher_logic.py` and `researcher_agent/agent.py` to minimize input token bloat and reduce token costs during standard web search operations without losing essential context.
+
+## 2026-04-13 - [Optimization] Resource & Context Lean-up
+Learning: The `visual-researcher` agent, despite using Playwright, can operate reliably within a `256Mi` memory footprint for single-page analysis. Additionally, `ContextCacheConfig` in the `researcher_agent` was introducing unnecessary state management overhead for prompts that often fell below the efficiency threshold.
+
+Action:
+I reduced the `visual-researcher` memory allocation from `1Gi` to `256Mi` in `.github/workflows/deploy.yml`. I also removed `ContextCacheConfig` from `researcher_agent/agent.py` to simplify the agent lifecycle and maintain a leaner initialization state, prioritizing the `LabeledGemini` wrapper for precise cost tracking instead.
+

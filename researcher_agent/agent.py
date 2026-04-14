@@ -1,9 +1,9 @@
 import logging
 from google.adk import Agent
 from google.adk.apps import App
-from google.adk.apps.app import ContextCacheConfig
 from apify_client import ApifyClient
 from src.settings import settings
+from src.cost_management import LabeledGemini
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -99,7 +99,10 @@ if MOCK_MODE:
 else:
     root_agent = Agent(
         name="researcher_agent",
-        model="gemini-2.5-flash",
+        model=LabeledGemini(
+            model_name="gemini-2.5-flash",
+            labels={"agent": "researcher", "env": "prod"}
+        ),
         instruction="""
         You are a high-end Research Agent. Your goal is to provide accurate, up-to-date product intelligence for shopping.
         CURRENT DATE: April 9, 2026. 
@@ -125,9 +128,5 @@ else:
 
 app = App(
     name="researcher_agent",
-    root_agent=root_agent,
-    context_cache_config=ContextCacheConfig(
-        ttl_seconds=1800,
-        min_tokens=2048
-    )
+    root_agent=root_agent
 )
