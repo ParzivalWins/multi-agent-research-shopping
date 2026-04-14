@@ -9,6 +9,7 @@ from google.adk.apps.app import ContextCacheConfig
 from apify_client import ApifyClient
 from google.cloud import storage
 from src.settings import settings
+from src.cost_management import LabeledGemini
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -261,7 +262,10 @@ if MOCK_MODE:
 else:
     root_agent = Agent(
         name="shopper_agent",
-        model="gemini-2.5-flash",
+        model=LabeledGemini(
+            model="gemini-2.5-flash",
+            labels={"agent": "shopper", "env": "prod"}
+        ),
         instruction=(
             "You are a Shopper Agent. Monitor prices and detect deals. "
             "Use your tools to start tracking, stop tracking, or check prices. "

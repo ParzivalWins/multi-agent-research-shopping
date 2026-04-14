@@ -1,7 +1,9 @@
+from __future__ import annotations
 import logging
 from google.adk import Agent
 from apify_client import ApifyClient
 from src.settings import settings
+from src.cost_management import LabeledGemini
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -144,7 +146,10 @@ if MOCK_MODE:
 else:
     root_agent = Agent(
         name="visual_researcher_agent",
-        model="gemini-2.5-flash",
+        model=LabeledGemini(
+            model="gemini-2.5-flash",
+            labels={"agent": "visual-researcher", "env": "prod"}
+        ),
         instruction="""
         You are a Visual Research Agent specializing in deep product analysis and visual discovery.
         When given a product name or query, perform the following:

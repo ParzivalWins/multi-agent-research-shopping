@@ -100,7 +100,7 @@ else:
     root_agent = Agent(
         name="researcher_agent",
         model=LabeledGemini(
-            model_name="gemini-2.5-flash",
+            model="gemini-2.5-flash",
             labels={"agent": "researcher", "env": "prod"}
         ),
         instruction="""

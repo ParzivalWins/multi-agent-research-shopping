@@ -3,6 +3,7 @@ from google.adk import Agent
 from google.adk.apps import App
 from google.adk.apps.app import ContextCacheConfig
 from src.settings import settings
+from src.cost_management import LabeledGemini
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -11,7 +12,10 @@ logger = logging.getLogger(__name__)
 # to ensure the best value and accuracy for the user.
 root_agent = Agent(
     name="judge_agent",
-    model="gemini-2.5-flash", 
+    model=LabeledGemini(
+        model="gemini-2.5-flash",
+        labels={"agent": "judge", "env": "prod"}
+    ),
     instruction="""
     You are the Judge Agent for the Multi-Agent Research & Shopping system.
     
