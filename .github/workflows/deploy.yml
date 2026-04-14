@@ -48,6 +48,8 @@ jobs:
             --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL}" \
             --max-instances=1 \
             --memory=256Mi \
+            --port=8080 \
+            --timeout=300 \
             --tag=$DEPLOY_TAG
 
       - name: Deploy Researcher (ADK)
@@ -65,7 +67,9 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=5 \
-            --memory=256Mi \
+            --memory=512Mi \
+            --port=8080 \
+            --timeout=300 \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
             --tag=$DEPLOY_TAG
 
@@ -85,7 +89,9 @@ jobs:
             --allow-unauthenticated \
             --clear-base-image \
             --max-instances=5 \
-            --memory=256Mi \
+            --memory=512Mi \
+            --port=8080 \
+            --timeout=300 \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
             --tag=$DEPLOY_TAG
 
@@ -105,6 +111,8 @@ jobs:
             --clear-base-image \
             --max-instances=3 \
             --memory=1Gi \
+            --port=8080 \
+            --timeout=300 \
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
             --tag=$DEPLOY_TAG
 
@@ -124,6 +132,8 @@ jobs:
             --clear-base-image \
             --max-instances=3 \
             --memory=256Mi \
+            --port=8080 \
+            --timeout=300 \
             --set-env-vars="GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION" \
             --tag=$DEPLOY_TAG
 

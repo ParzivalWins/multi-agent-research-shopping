@@ -21,6 +21,6 @@ ENV GOOGLE_CLOUD_LOCATION=us-central1
 
 EXPOSE 8080
 
-# Use shell form for CMD to ensure $PORT is expanded by the shell
-CMD ["sh", "-c", "adk api_server --port ${PORT:-8080} --host 0.0.0.0 --log_level=info --trace_to_cloud /app/shopper_agent/agent.py"]
+# Use shell form for CMD to ensure $PORT is expanded by the shell (standardizing on 8080)
+CMD ["sh", "-c", "adk api_server --port 8080 --host 0.0.0.0 --log_level=info --trace_to_cloud /app/shopper_agent/agent.py"]
 
