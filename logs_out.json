@@ -1,0 +1,2102 @@
+[
+  {
+    "insertId": "69d5819f000384e2d3654e27",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-04-07T22:13:51.237242424Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "INFO:     169.254.169.126:52900 - \"POST /run HTTP/1.1\" 200 OK",
+    "timestamp": "2026-04-07T22:13:51.230626Z"
+  },
+  {
+    "insertId": "69d5819f000383c73f226fed",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:51.248640761Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:51,231 - INFO - adk_web_server.py:1832 - Generated 3 events in agent run",
+    "timestamp": "2026-04-07T22:13:51.230343Z"
+  },
+  {
+    "insertId": "69d5819f00037f6d8e170371",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:51.248640761Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:51,230 - INFO - google_llm.py:250 - Response received from the model.",
+    "timestamp": "2026-04-07T22:13:51.229229Z"
+  },
+  {
+    "insertId": "69d5819d000c2e1b88a3ffb5",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:49.914801889Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:49,799 - INFO - google_llm.py:185 - Sending out request, model: gemini-2.5-flash, backend: GoogleLLMVariant.VERTEX_AI, stream: False",
+    "timestamp": "2026-04-07T22:13:49.798235Z"
+  },
+  {
+    "insertId": "69d581980002cc896683b31f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:44.252123190Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> Status: SUCCEEDED, Message: Processed 1 queries on 1 pages. Extracted: 8 organicResults, 0 paidResults, 0 paidProducts, 16 relatedQueries, 0 aiOverviews, 0 aiModeResults, 0 perplexitySearchResults, 0 chatGptSearchResults, 1 itemsPushed",
+    "timestamp": "2026-04-07T22:13:44.183433Z"
+  },
+  {
+    "insertId": "69d58197000a787c36c4f534",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.920261884Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.217Z \u001b[32mINFO\u001b[39m  [Status message]: Processed 1 queries on 1 pages. Extracted: 8 organicResults, 0 paidResults, 0 paidProducts, 16 relatedQueries, 0 aiOverviews, 0 aiModeResults, 0 perplexitySearchResults, 0 chatGptSearchResults, 1 itemsPushed",
+    "timestamp": "2026-04-07T22:13:43.686204Z"
+  },
+  {
+    "insertId": "69d5819700038d51abe751ff",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.160Z https://api.apify.com/v2/datasets/3fsvrRYPFmVNKjUlx/items?format=json&fields=searchQuery,organicResults&unwind=organicResults",
+    "timestamp": "2026-04-07T22:13:43.232785Z"
+  },
+  {
+    "insertId": "69d581970002ab4c8d433755",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.158Z Simplified organic results in JSON format:",
+    "timestamp": "2026-04-07T22:13:43.174924Z"
+  },
+  {
+    "insertId": "69d581970002a3ec2628df9f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.156Z",
+    "timestamp": "2026-04-07T22:13:43.173036Z"
+  },
+  {
+    "insertId": "69d5819700029e4cfc40e4bb",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.154Z https://api.apify.com/v2/datasets/3fsvrRYPFmVNKjUlx/items?format=json",
+    "timestamp": "2026-04-07T22:13:43.171596Z"
+  },
+  {
+    "insertId": "69d58197000294c90235c2ee",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.152Z Full results in JSON format:",
+    "timestamp": "2026-04-07T22:13:43.169161Z"
+  },
+  {
+    "insertId": "69d5819700028dca2444016e",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.150Z",
+    "timestamp": "2026-04-07T22:13:43.167370Z"
+  },
+  {
+    "insertId": "69d58197000286993b721c9d",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.148Z \u001b[32mINFO\u001b[39m  Scraping is finished, see you next time.",
+    "timestamp": "2026-04-07T22:13:43.165529Z"
+  },
+  {
+    "insertId": "69d58197000280156bcc68f5",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.146Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Finished! Total 1 requests: 1 succeeded, 0 failed.\u001b[90m {\"terminal\":true}\u001b[39m",
+    "timestamp": "2026-04-07T22:13:43.163861Z"
+  },
+  {
+    "insertId": "69d5819700027a732f62c453",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.144Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Final request statistics:\u001b[90m {\"requestsFinished\":1,\"requestsFailed\":0,\"retryHistogram\":[1],\"requestAvgFailedDurationMillis\":null,\"requestAvgFinishedDurationMillis\":3376,\"requestsFinishedPerMinute\":16,\"requestsFailedPerMinute\":0,\"requestTotalDurationMillis\":3376,\"requestsTotal\":1,\"crawlerRuntimeMillis\":3708}\u001b[39m",
+    "timestamp": "2026-04-07T22:13:43.162419Z"
+  },
+  {
+    "insertId": "69d581970002715d4ad449fd",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:43.074Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m All requests from the queue have been processed, the crawler will shut down.",
+    "timestamp": "2026-04-07T22:13:43.160093Z"
+  },
+  {
+    "insertId": "69d5819700016572eed30a18",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:42.975Z \u001b[32mINFO\u001b[39m  Finished query \"Bose QuietComfort 45 reviews specific product\" page 1 (organicResults: 8, paidResults: 0, paidProducts: 0, relatedQueries: 16, aiOverview: 0)",
+    "timestamp": "2026-04-07T22:13:43.091506Z"
+  },
+  {
+    "insertId": "69d58196000f1d041cca3334",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:42.923Z \u001b[32mINFO\u001b[39m  Not enqueueing next page for query \"Bose QuietComfort 45 reviews specific product\" because the \"maxPagesPerQuery\" limit has been reached.",
+    "timestamp": "2026-04-07T22:13:42.990468Z"
+  },
+  {
+    "insertId": "69d58196000e68aaa2679e43",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:43.254406663Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.797Z [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`",
+    "timestamp": "2026-04-07T22:13:42.944298Z"
+  },
+  {
+    "insertId": "69d5819400006ff530567f0f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:40.260314093Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> Status: RUNNING, Message: Starting the crawler.",
+    "timestamp": "2026-04-07T22:13:40.028661Z"
+  },
+  {
+    "insertId": "69d58193000c6b71b33ccc68",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.923763985Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.644Z \u001b[32mINFO\u001b[39m  Querying \"Bose QuietComfort 45 reviews specific product\" page 1 ...",
+    "timestamp": "2026-04-07T22:13:39.813937Z"
+  },
+  {
+    "insertId": "69d58193000a1128895681d4",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.923763985Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.609Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Starting the crawler.",
+    "timestamp": "2026-04-07T22:13:39.659752Z"
+  },
+  {
+    "insertId": "69d58193000988eacfbb3b70",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.923763985Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.462Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Using the old RequestQueue implementation without request locking.",
+    "timestamp": "2026-04-07T22:13:39.624874Z"
+  },
+  {
+    "insertId": "69d581930007474fc4fc8bd8",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.460Z",
+    "timestamp": "2026-04-07T22:13:39.477007Z"
+  },
+  {
+    "insertId": "69d58193000740827c82f97f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.458Z (_______)(_______)(_______)(_______)(_______/(_______/(_)(_______/(_______)|/     \\|",
+    "timestamp": "2026-04-07T22:13:39.475266Z"
+  },
+  {
+    "insertId": "69d581930007392953d1502a",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.456Z | (___) || (___) || (___) || (___) || (____/\\| (____/\\ _ | (____/\\| (___) || )   ( |",
+    "timestamp": "2026-04-07T22:13:39.473385Z"
+  },
+  {
+    "insertId": "69d5819300073010bfd1e4d5",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.454Z | | \\_  )| |   | || |   | || | \\_  )| |      | (         | |      | |   | || |   | |",
+    "timestamp": "2026-04-07T22:13:39.471056Z"
+  },
+  {
+    "insertId": "69d5819300072c3d10572103",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.452Z | | ____ | |   | || |   | || | ____ | |      |  __)      | |      | |   | || |(_)| |",
+    "timestamp": "2026-04-07T22:13:39.470077Z"
+  },
+  {
+    "insertId": "69d58193000729ce05f9e7ac",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.450Z | |      | |   | || |   | || |      | |      | (__       | |      | |   | || || || |",
+    "timestamp": "2026-04-07T22:13:39.469454Z"
+  },
+  {
+    "insertId": "69d58193000729720072e3ce",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.448Z | (    \\/| (   ) || (   ) || (    \\/| (      | (    \\/   | (    \\/| (   ) || () () |",
+    "timestamp": "2026-04-07T22:13:39.469362Z"
+  },
+  {
+    "insertId": "69d58193000728a557e52fe0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.446Z (  ____ \\(  ___  )(  ___  )(  ____ \\( \\      (  ____ \\   (  ____ \\(  ___  )(       )",
+    "timestamp": "2026-04-07T22:13:39.469157Z"
+  },
+  {
+    "insertId": "69d581930007287b6ab438a0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.445Z  _______  _______  _______  _______  _        _______     _______  _______  _______",
+    "timestamp": "2026-04-07T22:13:39.469115Z"
+  },
+  {
+    "insertId": "69d581930007285b900fd6cf",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.443Z",
+    "timestamp": "2026-04-07T22:13:39.469083Z"
+  },
+  {
+    "insertId": "69d581930006fdf5a4684584",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.441Z \\_______)(_______/|/   \\__/|/     \\||/       \\_______/|/    )_)(_______)",
+    "timestamp": "2026-04-07T22:13:39.458229Z"
+  },
+  {
+    "insertId": "69d581930006f6e350ddc5e0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.439Z /\\____) || (____/\\| ) \\ \\__| )   ( || )      ___) (___| )  \\  || (___) |",
+    "timestamp": "2026-04-07T22:13:39.456419Z"
+  },
+  {
+    "insertId": "69d581930006effa35c77051",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.437Z       ) || |      | (\\ (   | (   ) || (         | |   | | \\   || | \\_  )",
+    "timestamp": "2026-04-07T22:13:39.454650Z"
+  },
+  {
+    "insertId": "69d581930006e88b4c1c6c89",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.436Z (_____  )| |      |     __)|  ___  ||  _____)   | |   | (\\ \\) || | ____",
+    "timestamp": "2026-04-07T22:13:39.452747Z"
+  },
+  {
+    "insertId": "69d581930006e1f6ebcc8b51",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.434Z | (_____ | |      | (____)|| (___) || (____)|   | |   |   \\ | || |",
+    "timestamp": "2026-04-07T22:13:39.451062Z"
+  },
+  {
+    "insertId": "69d581930006da388fbfd365",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.432Z | (    \\/| (    \\/| (    )|| (   ) || (    )|   ) (   |  \\  ( || (    \\/",
+    "timestamp": "2026-04-07T22:13:39.449080Z"
+  },
+  {
+    "insertId": "69d581930006d38fc50e7af6",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.430Z (  ____ \\(  ____ \\(  ____ )(  ___  )(  ____ )\\__   __/( (    /|(  ____ \\",
+    "timestamp": "2026-04-07T22:13:39.447375Z"
+  },
+  {
+    "insertId": "69d581930006cc9e4c29c9bf",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.428Z  _______  _______  _______  _______  _______ _________ _        _______",
+    "timestamp": "2026-04-07T22:13:39.445598Z"
+  },
+  {
+    "insertId": "69d581930006c6185e09cbc0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.426Z \u001b[32mINFO\u001b[39m",
+    "timestamp": "2026-04-07T22:13:39.443928Z"
+  },
+  {
+    "insertId": "69d581930006bfbbdb4bff6e",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:39.313Z \u001b[32mINFO\u001b[39m  System info\u001b[90m {\"apifyVersion\":\"3.6.0\",\"apifyClientVersion\":\"2.18.0\",\"crawleeVersion\":\"3.16.0\",\"osType\":\"Linux\",\"nodeVersion\":\"v22.22.2\"}\u001b[39m",
+    "timestamp": "2026-04-07T22:13:39.442299Z"
+  },
+  {
+    "insertId": "69d58193000505f569c7777b",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:39.593825259Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:38.104Z Will run command: xvfb-run -a -s \"-ac -screen 0 1920x1080x24+32 -nolisten tcp\" /bin/bash -o pipefail -c node dist/src/main.js",
+    "timestamp": "2026-04-07T22:13:39.329205Z"
+  },
+  {
+    "insertId": "69d581920001d56448ed0d41",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:38.074Z Running on architecture: x86_64",
+    "timestamp": "2026-04-07T22:13:38.120164Z"
+  },
+  {
+    "insertId": "69d5819200015feef6355ae1",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:37.794Z ACTOR: Running under \"LIMITED_PERMISSIONS\" permission level.",
+    "timestamp": "2026-04-07T22:13:38.090094Z"
+  },
+  {
+    "insertId": "69d581920001312cf19142b4",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:37.792Z ACTOR: Starting container.",
+    "timestamp": "2026-04-07T22:13:38.078124Z"
+  },
+  {
+    "insertId": "69d581920001311d0899267d",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:37.723Z ACTOR: Creating container.",
+    "timestamp": "2026-04-07T22:13:38.078109Z"
+  },
+  {
+    "insertId": "69d5819200013111b87e0c41",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> 2026-04-07T22:13:37.720Z ACTOR: Pulling container image of build AuKC7uTKh7sosWr4D from registry.",
+    "timestamp": "2026-04-07T22:13:38.078097Z"
+  },
+  {
+    "insertId": "69d58191000e556815de9d3f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:38.270410064Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:qJwWs742UlfICH9Y0]\u001b[0m -> Status: RUNNING, Message: ",
+    "timestamp": "2026-04-07T22:13:37.939368Z"
+  },
+  {
+    "insertId": "69d58191000610f64d6401d0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:37.597413977Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:37,398 - INFO - agent.py:23 - Launching apify/google-search-scraper for query: Bose QuietComfort 45",
+    "timestamp": "2026-04-07T22:13:37.397558Z"
+  },
+  {
+    "insertId": "69d58191000600274dbaa4f4",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:37.597413977Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:37,394 - INFO - google_llm.py:250 - Response received from the model.",
+    "timestamp": "2026-04-07T22:13:37.393255Z"
+  },
+  {
+    "insertId": "69d58190000473a6715c8850",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:36.594923840Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:36,292 - INFO - google_llm.py:185 - Sending out request, model: gemini-2.5-flash, backend: GoogleLLMVariant.VERTEX_AI, stream: False",
+    "timestamp": "2026-04-07T22:13:36.291750Z"
+  },
+  {
+    "insertId": "69d581900003e68df06a632a",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-04-07T22:13:36.260995378Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "INFO:     169.254.169.126:52894 - \"POST /apps/researcher_agent/users/slack-user/sessions HTTP/1.1\" 200 OK",
+    "timestamp": "2026-04-07T22:13:36.255629Z"
+  },
+  {
+    "insertId": "69d581900003e5dd2f67ded0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:36.262498503Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:36,256 - INFO - adk_web_server.py:822 - New session created: de455000-889d-40e5-9623-f0c56fe75f05",
+    "timestamp": "2026-04-07T22:13:36.255453Z"
+  },
+  {
+    "insertId": "69d5817a00022ad112fd6df2",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstdout",
+    "receiveTimestamp": "2026-04-07T22:13:14.147552057Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "INFO:     169.254.169.126:7122 - \"POST /run HTTP/1.1\" 200 OK",
+    "timestamp": "2026-04-07T22:13:14.142033Z"
+  },
+  {
+    "insertId": "69d5817a000229b7209988aa",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:14.312529804Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:14,143 - INFO - adk_web_server.py:1832 - Generated 3 events in agent run",
+    "timestamp": "2026-04-07T22:13:14.141751Z"
+  },
+  {
+    "insertId": "69d5817a000224e850059c41",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:14.312529804Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:14,142 - INFO - google_llm.py:250 - Response received from the model.",
+    "timestamp": "2026-04-07T22:13:14.140520Z"
+  },
+  {
+    "insertId": "69d58178000cd66627bdfb51",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:12.979102855Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "2026-04-07 22:13:12,842 - INFO - google_llm.py:185 - Sending out request, model: gemini-2.5-flash, backend: GoogleLLMVariant.VERTEX_AI, stream: False",
+    "timestamp": "2026-04-07T22:13:12.841318Z"
+  },
+  {
+    "insertId": "69d581730000559d9f0717d1",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:07.320025687Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> Status: SUCCEEDED, Message: Processed 1 queries on 1 pages. Extracted: 8 organicResults, 0 paidResults, 0 paidProducts, 16 relatedQueries, 1 aiOverviews, 0 aiModeResults, 0 perplexitySearchResults, 0 chatGptSearchResults, 1 itemsPushed",
+    "timestamp": "2026-04-07T22:13:07.021917Z"
+  },
+  {
+    "insertId": "69d58172000aaf9a105cb3b6",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.985714874Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.413Z \u001b[32mINFO\u001b[39m  [Status message]: Processed 1 queries on 1 pages. Extracted: 8 organicResults, 0 paidResults, 0 paidProducts, 16 relatedQueries, 1 aiOverviews, 0 aiModeResults, 0 perplexitySearchResults, 0 chatGptSearchResults, 1 itemsPushed",
+    "timestamp": "2026-04-07T22:13:06.700314Z"
+  },
+  {
+    "insertId": "69d581720006877a67a55d01",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.412Z https://api.apify.com/v2/datasets/GtZmjOOSdBvrQvA0c/items?format=json&fields=searchQuery,organicResults&unwind=organicResults",
+    "timestamp": "2026-04-07T22:13:06.427898Z"
+  },
+  {
+    "insertId": "69d581720006811ef1deaa9d",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.410Z Simplified organic results in JSON format:",
+    "timestamp": "2026-04-07T22:13:06.426270Z"
+  },
+  {
+    "insertId": "69d5817200067ae7072acdde",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.409Z",
+    "timestamp": "2026-04-07T22:13:06.424679Z"
+  },
+  {
+    "insertId": "69d58172000677b182835264",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.407Z https://api.apify.com/v2/datasets/GtZmjOOSdBvrQvA0c/items?format=json",
+    "timestamp": "2026-04-07T22:13:06.423857Z"
+  },
+  {
+    "insertId": "69d58172000670ec6e5da101",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.406Z Full results in JSON format:",
+    "timestamp": "2026-04-07T22:13:06.422124Z"
+  },
+  {
+    "insertId": "69d5817200066a4e740f12b0",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.404Z",
+    "timestamp": "2026-04-07T22:13:06.420430Z"
+  },
+  {
+    "insertId": "69d58172000664aa7dad5659",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.403Z \u001b[32mINFO\u001b[39m  Scraping is finished, see you next time.",
+    "timestamp": "2026-04-07T22:13:06.418986Z"
+  },
+  {
+    "insertId": "69d5817200065e1f97928573",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.401Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Finished! Total 1 requests: 1 succeeded, 0 failed.\u001b[90m {\"terminal\":true}\u001b[39m",
+    "timestamp": "2026-04-07T22:13:06.417311Z"
+  },
+  {
+    "insertId": "69d58172000658ae7674dee8",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.399Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Final request statistics:\u001b[90m {\"requestsFinished\":1,\"requestsFailed\":0,\"retryHistogram\":[1],\"requestAvgFailedDurationMillis\":null,\"requestAvgFinishedDurationMillis\":7181,\"requestsFinishedPerMinute\":8,\"requestsFailedPerMinute\":0,\"requestTotalDurationMillis\":7181,\"requestsTotal\":1,\"crawlerRuntimeMillis\":7687}\u001b[39m",
+    "timestamp": "2026-04-07T22:13:06.415918Z"
+  },
+  {
+    "insertId": "69d581720006547e17d7c867",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.652531827Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.241Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m All requests from the queue have been processed, the crawler will shut down.",
+    "timestamp": "2026-04-07T22:13:06.414846Z"
+  },
+  {
+    "insertId": "69d581720003ec01dcd8d858",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.318529096Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.176Z \u001b[32mINFO\u001b[39m  Finished query \"Bose Headphones reviews specific product\" page 1 (organicResults: 8, paidResults: 0, paidProducts: 0, relatedQueries: 16, aiOverview: 1)",
+    "timestamp": "2026-04-07T22:13:06.257025Z"
+  },
+  {
+    "insertId": "69d581720002eca9c53adc80",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.318529096Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:13:06.123Z \u001b[32mINFO\u001b[39m  Not enqueueing next page for query \"Bose Headphones reviews specific product\" because the \"maxPagesPerQuery\" limit has been reached.",
+    "timestamp": "2026-04-07T22:13:06.191657Z"
+  },
+  {
+    "insertId": "69d5817200021f17d76424cd",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:13:06.318529096Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:59.145Z [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`",
+    "timestamp": "2026-04-07T22:13:06.139031Z"
+  },
+  {
+    "insertId": "69d5816b000afdc057d9ca5c",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:59.992703766Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> Status: RUNNING, Message: Starting the crawler.",
+    "timestamp": "2026-04-07T22:12:59.720320Z"
+  },
+  {
+    "insertId": "69d5816b0002723fbd121a22",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:59.325639523Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:59.024Z \u001b[32mINFO\u001b[39m  Querying \"Bose Headphones reviews specific product\" page 1 ...",
+    "timestamp": "2026-04-07T22:12:59.160319Z"
+  },
+  {
+    "insertId": "69d5816b00009a9160c7a508",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:59.325639523Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.984Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Starting the crawler.",
+    "timestamp": "2026-04-07T22:12:59.039569Z"
+  },
+  {
+    "insertId": "69d5816b0000008af53f892c",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:59.325639523Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.736Z \u001b[32mINFO\u001b[39m \u001b[33m CheerioCrawler:\u001b[39m Using the old RequestQueue implementation without request locking.",
+    "timestamp": "2026-04-07T22:12:59.000138Z"
+  },
+  {
+    "insertId": "69d5816a000b76a76f0c92a1",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.734Z",
+    "timestamp": "2026-04-07T22:12:58.751271Z"
+  },
+  {
+    "insertId": "69d5816a000b75725f8ebaa3",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.732Z (_______)(_______)(_______)(_______)(_______/(_______/(_)(_______/(_______)|/     \\|",
+    "timestamp": "2026-04-07T22:12:58.750962Z"
+  },
+  {
+    "insertId": "69d5816a000b685972e26d0f",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.730Z | (___) || (___) || (___) || (___) || (____/\\| (____/\\ _ | (____/\\| (___) || )   ( |",
+    "timestamp": "2026-04-07T22:12:58.747609Z"
+  },
+  {
+    "insertId": "69d5816a000b680ff9d483d6",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.729Z | | \\_  )| |   | || |   | || | \\_  )| |      | (         | |      | |   | || |   | |",
+    "timestamp": "2026-04-07T22:12:58.747535Z"
+  },
+  {
+    "insertId": "69d5816a000b58afc9b43412",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.727Z | | ____ | |   | || |   | || | ____ | |      |  __)      | |      | |   | || |(_)| |",
+    "timestamp": "2026-04-07T22:12:58.743599Z"
+  },
+  {
+    "insertId": "69d5816a000b52d32e768311",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.726Z | |      | |   | || |   | || |      | |      | (__       | |      | |   | || || || |",
+    "timestamp": "2026-04-07T22:12:58.742099Z"
+  },
+  {
+    "insertId": "69d5816a000b4cf088521f44",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.724Z | (    \\/| (   ) || (   ) || (    \\/| (      | (    \\/   | (    \\/| (   ) || () () |",
+    "timestamp": "2026-04-07T22:12:58.740592Z"
+  },
+  {
+    "insertId": "69d5816a000b4646cc5beb07",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.723Z (  ____ \\(  ___  )(  ___  )(  ____ \\( \\      (  ____ \\   (  ____ \\(  ___  )(       )",
+    "timestamp": "2026-04-07T22:12:58.738886Z"
+  },
+  {
+    "insertId": "69d5816a000b4077061841ad",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.721Z  _______  _______  _______  _______  _        _______     _______  _______  _______",
+    "timestamp": "2026-04-07T22:12:58.737399Z"
+  },
+  {
+    "insertId": "69d5816a000b3ae2e82e7b3a",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.720Z",
+    "timestamp": "2026-04-07T22:12:58.735970Z"
+  },
+  {
+    "insertId": "69d5816a000b34f648f83290",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.718Z \\_______)(_______/|/   \\__/|/     \\||/       \\_______/|/    )_)(_______)",
+    "timestamp": "2026-04-07T22:12:58.734454Z"
+  },
+  {
+    "insertId": "69d5816a000b2fa3b51c71fc",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.717Z /\\____) || (____/\\| ) \\ \\__| )   ( || )      ___) (___| )  \\  || (___) |",
+    "timestamp": "2026-04-07T22:12:58.733091Z"
+  },
+  {
+    "insertId": "69d5816a000b2996f037c370",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.715Z       ) || |      | (\\ (   | (   ) || (         | |   | | \\   || | \\_  )",
+    "timestamp": "2026-04-07T22:12:58.731542Z"
+  },
+  {
+    "insertId": "69d5816a000b239368ed1962",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.714Z (_____  )| |      |     __)|  ___  ||  _____)   | |   | (\\ \\) || | ____",
+    "timestamp": "2026-04-07T22:12:58.730003Z"
+  },
+  {
+    "insertId": "69d5816a000b1d89edf9fec2",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.712Z | (_____ | |      | (____)|| (___) || (____)|   | |   |   \\ | || |",
+    "timestamp": "2026-04-07T22:12:58.728457Z"
+  },
+  {
+    "insertId": "69d5816a000b17b001e0dae8",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.710Z | (    \\/| (    \\/| (    )|| (   ) || (    )|   ) (   |  \\  ( || (    \\/",
+    "timestamp": "2026-04-07T22:12:58.726960Z"
+  },
+  {
+    "insertId": "69d5816a000b11195e78635d",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.709Z (  ____ \\(  ____ \\(  ____ )(  ___  )(  ____ )\\__   __/( (    /|(  ____ \\",
+    "timestamp": "2026-04-07T22:12:58.725273Z"
+  },
+  {
+    "insertId": "69d5816a000b0a58d15af0c7",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.707Z  _______  _______  _______  _______  _______ _________ _        _______",
+    "timestamp": "2026-04-07T22:12:58.723544Z"
+  },
+  {
+    "insertId": "69d5816a000b03c36502579b",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.705Z \u001b[32mINFO\u001b[39m",
+    "timestamp": "2026-04-07T22:12:58.721859Z"
+  },
+  {
+    "insertId": "69d5816a000afea1a14c8de6",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.992885381Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:58.575Z \u001b[32mINFO\u001b[39m  System info\u001b[90m {\"apifyVersion\":\"3.6.0\",\"apifyClientVersion\":\"2.18.0\",\"crawleeVersion\":\"3.16.0\",\"osType\":\"Linux\",\"nodeVersion\":\"v22.22.2\"}\u001b[39m",
+    "timestamp": "2026-04-07T22:12:58.720545Z"
+  },
+  {
+    "insertId": "69d5816a00090277fb320e67",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:58.659731901Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:57.665Z Will run command: xvfb-run -a -s \"-ac -screen 0 1920x1080x24+32 -nolisten tcp\" /bin/bash -o pipefail -c node dist/src/main.js",
+    "timestamp": "2026-04-07T22:12:58.590455Z"
+  },
+  {
+    "insertId": "69d58169000aef2e42d50a77",
+    "labels": {
+      "created-by": "adk",
+      "instanceId": "008c15ff0873638a7a34745527ac8c9d41c95a9b31c19ac528d7d5a4fa8f0101f4f19bcc19cd40890af1ac459eb1d5e387c9258aebb45c8ce55784a478fb7982e0e7966c98222f2f46baeed6b977a12c69ec067e"
+    },
+    "logName": "projects/geminislackmulltiagentshop/logs/run.googleapis.com%2Fstderr",
+    "receiveTimestamp": "2026-04-07T22:12:57.993750307Z",
+    "resource": {
+      "labels": {
+        "configuration_name": "researcher",
+        "location": "us-central1",
+        "project_id": "geminislackmulltiagentshop",
+        "revision_name": "researcher-00059-jfk",
+        "service_name": "researcher"
+      },
+      "type": "cloud_run_revision"
+    },
+    "textPayload": "\u001b[36m[apify.google-search-scraper runId:dqFVi6hwI15DHItHd]\u001b[0m -> 2026-04-07T22:12:57.663Z Running on architecture: x86_64",
+    "timestamp": "2026-04-07T22:12:57.716590Z"
+  }
+]

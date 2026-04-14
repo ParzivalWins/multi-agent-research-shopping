@@ -207,3 +207,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+ 
+# GitHub Actions Runner
+actions-runner/
+_work/
+.runner
+.credentials
+.credentials_rspr
+.path

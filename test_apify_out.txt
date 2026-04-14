@@ -1,0 +1,60 @@
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> Status: RUNNING, Message: 
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:05.817Z ACTOR: Pulling container image of build AuKC7uTKh7sosWr4D from registry.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:05.819Z ACTOR: Creating container.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:05.866Z ACTOR: Starting container.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:05.867Z ACTOR: Running under "LIMITED_PERMISSIONS" permission level.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:06.121Z Running on architecture: x86_64
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:06.121Z Will run command: xvfb-run -a -s "-ac -screen 0 1920x1080x24+32 -nolisten tcp" /bin/bash -o pipefail -c node dist/src/main.js
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:06.901Z [32mINFO[39m  System info[90m {"apifyVersion":"3.6.0","apifyClientVersion":"2.18.0","crawleeVersion":"3.16.0","osType":"Linux","nodeVersion":"v22.22.2"}[39m
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.015Z [32mINFO[39m
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.016Z  _______  _______  _______  _______  _______ _________ _        _______
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.016Z (  ____ \(  ____ \(  ____ )(  ___  )(  ____ )\__   __/( (    /|(  ____ \
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.018Z | (    \/| (    \/| (    )|| (   ) || (    )|   ) (   |  \  ( || (    \/
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.018Z | (_____ | |      | (____)|| (___) || (____)|   | |   |   \ | || |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.018Z (_____  )| |      |     __)|  ___  ||  _____)   | |   | (\ \) || | ____
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.019Z       ) || |      | (\ (   | (   ) || (         | |   | | \   || | \_  )
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.019Z /\____) || (____/\| ) \ \__| )   ( || )      ___) (___| )  \  || (___) |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.019Z \_______)(_______/|/   \__/|/     \||/       \_______/|/    )_)(_______)
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.020Z
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.020Z  _______  _______  _______  _______  _        _______     _______  _______  _______
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.020Z (  ____ \(  ___  )(  ___  )(  ____ \( \      (  ____ \   (  ____ \(  ___  )(       )
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.021Z | (    \/| (   ) || (   ) || (    \/| (      | (    \/   | (    \/| (   ) || () () |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.021Z | |      | |   | || |   | || |      | |      | (__       | |      | |   | || || || |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.021Z | | ____ | |   | || |   | || | ____ | |      |  __)      | |      | |   | || |(_)| |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.021Z | | \_  )| |   | || |   | || | \_  )| |      | (         | |      | |   | || |   | |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.022Z | (___) || (___) || (___) || (___) || (____/\| (____/\ _ | (____/\| (___) || )   ( |
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.022Z (_______)(_______)(_______)(_______)(_______/(_______/(_)(_______/(_______)|/     \|
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.023Z
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.031Z [32mINFO[39m [33m CheerioCrawler:[39m Using the old RequestQueue implementation without request locking.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.227Z [32mINFO[39m [33m CheerioCrawler:[39m Starting the crawler.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.268Z [32mINFO[39m  Querying "Bose Headphones reviews specific product" page 1 ...
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> Status: RUNNING, Message: Starting the crawler.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:07.381Z [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.634Z [32mINFO[39m  Not enqueueing next page for query "Bose Headphones reviews specific product" because the "maxPagesPerQuery" limit has been reached.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.692Z [32mINFO[39m  Finished query "Bose Headphones reviews specific product" page 1 (organicResults: 8, paidResults: 0, paidProducts: 0, relatedQueries: 16, aiOverview: 1)
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.826Z [32mINFO[39m [33m CheerioCrawler:[39m All requests from the queue have been processed, the crawler will shut down.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.950Z [32mINFO[39m [33m CheerioCrawler:[39m Final request statistics:[90m {"requestsFinished":1,"requestsFailed":0,"retryHistogram":[1],"requestAvgFailedDurationMillis":null,"requestAvgFinishedDurationMillis":8491,"requestsFinishedPerMinute":7,"requestsFailedPerMinute":0,"requestTotalDurationMillis":8491,"requestsTotal":1,"crawlerRuntimeMillis":8920}[39m
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.951Z [32mINFO[39m [33m CheerioCrawler:[39m Finished! Total 1 requests: 1 succeeded, 0 failed.[90m {"terminal":true}[39m
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.951Z [32mINFO[39m  Scraping is finished, see you next time.
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.952Z
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.953Z Full results in JSON format:
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.953Z https://api.apify.com/v2/datasets/LbI79NPb9wxdsLaE8/items?format=json
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.954Z
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.954Z Simplified organic results in JSON format:
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.955Z https://api.apify.com/v2/datasets/LbI79NPb9wxdsLaE8/items?format=json&fields=searchQuery,organicResults&unwind=organicResults
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> 2026-04-07T21:54:15.956Z [32mINFO[39m  [Status message]: Processed 1 queries on 1 pages. Extracted: 8 organicResults, 0 paidResults, 0 paidProducts, 16 relatedQueries, 1 aiOverviews, 0 aiModeResults, 0 perplexitySearchResults, 0 chatGptSearchResults, 1 itemsPushed
+[36m[apify.google-search-scraper runId:a1h16mdfT3ocRAhoZ][0m -> Status: SUCCEEDED, Message: Finished! Total 1 requests: 1 succeeded, 0 failed.
+Token from .env: apify_api_tL4KsfH3jOZ2s25Bg6OCalq12tSn9h4810d5
+----------------------------------------
+
+--- Testing token (clean from .env) ---
+Calling apify/google-search-scraper...
+Call succeeded! Default Dataset ID: LbI79NPb9wxdsLaE8
+Results:
+Title: None
+URL: http://www.google.com/search?q=Bose+Headphones+reviews+specific+product
+
+--- Testing token (with newline) ---
+Calling apify/google-search-scraper...
+Exception caught during Apify execution: LocalProtocolError - The header value `Bearer apify_api_tL4KsfH3jOZ2s25Bg6OCalq12tSn9h4
+810d5` is invalid.
