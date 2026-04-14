@@ -13,14 +13,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY visual_researcher_agent/ /app/visual_researcher_agent/
 COPY src/ /app/src/
 
-ENV PORT=8000
+ENV PORT=8080
 ENV PYTHONPATH=/app
 ENV GOOGLE_GENAI_USE_VERTEXAI=1
 ENV GOOGLE_CLOUD_PROJECT=geminislackmulltiagentshop
 ENV GOOGLE_CLOUD_LOCATION=us-central1
 
-EXPOSE 8000
+EXPOSE 8080
 
 # Use shell form for CMD to ensure $PORT is expanded by the shell
-CMD ["sh", "-c", "adk api_server --port ${PORT:-8000} --host 0.0.0.0 --log_level=info --trace_to_cloud /app"]
+CMD ["sh", "-c", "adk api_server --port ${PORT:-8080} --host 0.0.0.0 --log_level=info --trace_to_cloud /app"]
 
