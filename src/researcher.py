@@ -2,6 +2,7 @@ import os
 import logging
 from google.adk import Agent
 from src.settings import settings
+from src.cost_management import LabeledGemini
 from apify_client import ApifyClient
 
 # Configure logging
@@ -54,7 +55,10 @@ class Researcher(BaseAgent):
 
 researcher_agent = Agent(
     name="researcher_agent",
-    model="gemini-2.5-flash",
+    model=LabeledGemini(
+        model="gemini-1.5-flash",
+        labels={"agent": "researcher", "env": "prod"}
+    ),
     instruction="""
     You are a high-end Research Agent. Your goal is to provide accurate, up-to-date product intelligence for shopping.
     CURRENT DATE: April 9, 2026. 
