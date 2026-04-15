@@ -3,6 +3,7 @@ import logging
 from google.adk import Agent
 from google.adk.apps import App
 from google.adk.apps.app import ContextCacheConfig
+from src.cost_management import LabeledGemini
 
 from tools.amazon_scraper import get_amazon_price
 from tools.gcs_helper import (
@@ -85,7 +86,10 @@ def check_prices() -> str:
 
 shopper_agent = Agent(
     name="shopper_agent",
-    model="gemini-1.5-flash",
+    model=LabeledGemini(
+        model="gemini-1.5-flash",
+        labels={"agent": "shopper", "env": "prod"}
+    ),
     instruction=(
         "You are a Shopper Agent. Your task is to monitor prices and detect deals. "
         "Use your tools to start tracking, stop tracking, or check prices. "

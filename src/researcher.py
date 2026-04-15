@@ -4,6 +4,7 @@ from google.adk import Agent
 from google.adk.apps import App
 from google.adk.apps.app import ContextCacheConfig
 from src.settings import settings
+from src.cost_management import LabeledGemini
 from apify_client import ApifyClient
 
 # Configure logging
@@ -56,7 +57,10 @@ class Researcher(BaseAgent):
 
 researcher_agent = Agent(
     name="researcher_agent",
-    model="gemini-1.5-flash",
+    model=LabeledGemini(
+        model="gemini-1.5-flash",
+        labels={"agent": "researcher", "env": "prod"}
+    ),
     instruction="""
     You are a Researcher Agent. Your task is to perform product discovery and reputation analysis.
     Use your scraping tools to extract factual features, prices, and reviews from the web.
