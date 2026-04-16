@@ -19,6 +19,7 @@ from google.genai import types
 logger = logging.getLogger(__name__)
 
 _PRICE_RE = re.compile(r"\d[\d,]*\.\d{2}")
+_PRICE_LOOSE_RE = re.compile(r"\$?([\d,]+\.\d{2})")
 
 
 def _parse_price_from_text(text: str) -> Optional[float]:
@@ -55,21 +56,18 @@ def get_price_via_grounding(url: str) -> Optional[float]:
 
         # Extract ASIN for a more targeted search query
         asin_match = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", url)
-        if asin_match:
-            asin = asin_match.group(1)
+        asin = asin_match.group(1) if asin_match else None
+
+        # Use a conversational prompt — "reply with only X" causes empty responses
+        # when the model cites grounding results inline instead of quoting prices.
+        if asin:
             prompt = (
-                f"Search Google Shopping for the Amazon product with ASIN {asin} "
-                f"(URL: {url}). "
-                "What is the exact current selling price in USD on Amazon.com? "
-                "Reply with ONLY the numeric dollar amount (e.g. 799.00). "
-                "No dollar sign, no text, just the number."
+                f"Search Google Shopping for Amazon ASIN {asin}. "
+                f"Tell me the current price of this product on Amazon.com in USD."
             )
         else:
             prompt = (
-                f"What is the exact current selling price in USD for the Amazon product "
-                f"at this URL: {url} ? "
-                "Reply with ONLY the numeric dollar price (e.g. 799.00). "
-                "Do not include a dollar sign, currency label, or any other text."
+                f"Search for the Amazon product at {url} and tell me its current price in USD."
             )
 
         response = client.models.generate_content(
@@ -80,15 +78,41 @@ def get_price_via_grounding(url: str) -> Optional[float]:
             ),
         )
 
-        raw_text = response.text.strip()
-        logger.info(f"Grounding response for {url}: {raw_text}")
-
+        # Primary: parse the model's text response
+        raw_text = (response.text or "").strip()
+        logger.info(f"Grounding response for {url}: {raw_text!r}")
         price = _parse_price_from_text(raw_text)
         if price is not None:
-            logger.info(f"Grounding extracted price ${price:.2f} for {url}")
+            logger.info(f"Grounding extracted price ${price:.2f} from text for {url}")
             return price
 
-        logger.warning(f"Grounding returned non-numeric response: {raw_text}")
+        # Secondary: scrape price from grounding search snippets when text is empty
+        try:
+            for cand in response.candidates:
+                gm = getattr(cand, "grounding_metadata", None)
+                if not gm:
+                    continue
+                for chunk in getattr(gm, "grounding_chunks", []) or []:
+                    snippet = ""
+                    web = getattr(chunk, "web", None)
+                    if web:
+                        snippet = getattr(web, "snippet", "") or ""
+                    price = _parse_price_from_text(snippet)
+                    if price is not None:
+                        logger.info(f"Grounding extracted price ${price:.2f} from snippet for {url}")
+                        return price
+                # also try rendered search entry point text
+                sep = getattr(gm, "search_entry_point", None)
+                if sep:
+                    rendered = getattr(sep, "rendered_content", "") or ""
+                    price = _parse_price_from_text(rendered)
+                    if price is not None:
+                        logger.info(f"Grounding extracted price ${price:.2f} from search entry for {url}")
+                        return price
+        except Exception as meta_err:
+            logger.debug(f"Grounding metadata parse failed: {meta_err}")
+
+        logger.warning(f"Grounding returned no parseable price for {url}. Raw: {raw_text!r}")
         return None
 
     except Exception as e:
