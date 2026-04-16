@@ -45,7 +45,7 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL}" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL},SHOPPER_STATE_BUCKET=geminislackmulltiagentshop-shopper-state,SHOPPER_ALERT_CHANNEL=${{ secrets.SHOPPER_ALERT_CHANNEL }}" \
             --max-instances=1 \
             --memory=256Mi \
             --port=8080 \
@@ -92,7 +92,7 @@ jobs:
             --memory=512Mi \
             --port=8080 \
             --timeout=300 \
-            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
+            --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false,SHOPPER_STATE_BUCKET=geminislackmulltiagentshop-shopper-state" \
             --tag=$DEPLOY_TAG
 
       - name: Deploy Visual Researcher (ADK)
@@ -140,15 +140,27 @@ jobs:
       - name: Upsert Cloud Scheduler daily-shopper job
         run: |
           DISPATCHER_URL=$(gcloud run services describe dispatcher --region=$REGION --project=$PROJECT --format='value(status.url)')
-          gcloud scheduler jobs create http daily-amazon-shopper \
-            --schedule="0 9 * * *" \
-            --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
-            --http-method=POST \
-            --location=$REGION \
-            --project=$PROJECT \
-            || gcloud scheduler jobs update http daily-amazon-shopper \
-            --schedule="0 9 * * *" \
-            --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
-            --http-method=POST \
-            --location=$REGION \
-            --project=$PROJECT
+          JOB_NAME="daily-amazon-shopper"
+          # Create or update idempotently
+          if gcloud scheduler jobs describe $JOB_NAME --location=$REGION --project=$PROJECT &>/dev/null; then
+            gcloud scheduler jobs update http $JOB_NAME \
+              --schedule="0 9 * * *" \
+              --time-zone="America/Los_Angeles" \
+              --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
+              --http-method=POST \
+              --headers="Content-Type=application/json" \
+              --message-body='{"source":"cloud-scheduler"}' \
+              --location=$REGION \
+              --project=$PROJECT
+          else
+            gcloud scheduler jobs create http $JOB_NAME \
+              --schedule="0 9 * * *" \
+              --time-zone="America/Los_Angeles" \
+              --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
+              --http-method=POST \
+              --headers="Content-Type=application/json" \
+              --message-body='{"source":"cloud-scheduler"}' \
+              --location=$REGION \
+              --project=$PROJECT
+          fi
+          echo "Cloud Scheduler job '${JOB_NAME}' upserted — fires daily at 9:00 AM Pacific."

@@ -286,13 +286,17 @@ async def process_review(command_text: str, channel_id: str, response_url: str):
 @app.post("/trigger/daily-shopper")
 async def trigger_daily_shopper(background_tasks: BackgroundTasks):
     """
-    Endpoint intended to be triggered daily via Google Cloud Scheduler.
-    It kicks off the price checking routine in the background.
+    Endpoint triggered daily via Google Cloud Scheduler (9 AM Pacific).
+    Calls the Shopper Agent's check_prices tool, pushes price-change alerts
+    to each product's tracking channel, and posts a run summary to
+    SHOPPER_ALERT_CHANNEL (if configured).
     """
-    logger.info("Received daily shopper trigger")
-    
+    logger.info("Received daily shopper trigger from Cloud Scheduler")
+
     async def run_daily_checks():
         import json
+        from datetime import datetime
+        alerts = []
         try:
             async with httpx.AsyncClient(timeout=120.0) as shopper_client:
                 events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent", "system", "Check prices")
@@ -300,61 +304,75 @@ async def trigger_daily_shopper(background_tasks: BackgroundTasks):
                 try:
                     alerts = json.loads(raw_text)
                 except Exception:
+                    logger.warning(f"Could not parse Shopper Agent response as JSON: {raw_text!r}")
                     alerts = []
         except Exception as e:
             logger.error(f"Failed to communicate with Shopper Agent for daily checks: {e}")
             alerts = []
-            
-        for alert in alerts:
-            channel = alert.get("channel")
-            message = alert.get("message")
-            if channel and message:
-                try:
-                    # Depending on how the Slack app is configured, we need to send
-                    # the alert message to the specific channel using Slack's Web API
-                    # Using token-based authentication since we don't have a response_url here.
-                    if SLACK_BOT_TOKEN:
-                        async with httpx.AsyncClient() as client:
-                            headers = {
-                                "Authorization": f"Bearer {SLACK_BOT_TOKEN}",
-                                "Content-Type": "application/json"
-                            }
-                            # Include the Stop Tracking button on alerts too!
-                            url = alert.get("url", "")
-                            blocks = [
-                                {
-                                    "type": "section",
-                                    "text": {
-                                        "type": "mrkdwn",
-                                        "text": message
-                                    }
-                                },
-                                {
-                                    "type": "actions",
-                                    "elements": [
-                                        {
-                                            "type": "button",
-                                            "text": {
-                                                "type": "plain_text",
-                                                "text": "Stop Tracking"
-                                            },
-                                            "style": "danger",
-                                            "value": url,
-                                            "action_id": "stop_tracking_action"
-                                        }
-                                    ]
-                                }
-                            ]
 
-                            payload = {
-                                "channel": channel,
-                                "blocks": blocks
-                            }
-                            await client.post("https://slack.com/api/chat.postMessage", headers=headers, json=payload)
-                    else:
-                        logger.error("SLACK_BOT_TOKEN is not set. Cannot send daily alerts.")
+        if not SLACK_BOT_TOKEN:
+            logger.error("SLACK_BOT_TOKEN is not set. Cannot send daily alerts.")
+            return
+
+        slack_headers = {
+            "Authorization": f"Bearer {SLACK_BOT_TOKEN}",
+            "Content-Type": "application/json"
+        }
+        run_time = datetime.now().strftime("%B %d, %Y at %I:%M %p")
+
+        async with httpx.AsyncClient() as client:
+            # Send per-product price change alerts to each tracking channel
+            for alert in alerts:
+                channel = alert.get("channel")
+                message = alert.get("message")
+                url = alert.get("url", "")
+                if not (channel and message):
+                    continue
+                try:
+                    blocks = [
+                        {"type": "section", "text": {"type": "mrkdwn", "text": message}},
+                        {
+                            "type": "actions",
+                            "elements": [{
+                                "type": "button",
+                                "text": {"type": "plain_text", "text": "Stop Tracking"},
+                                "style": "danger",
+                                "value": url,
+                                "action_id": "stop_tracking_action"
+                            }]
+                        }
+                    ]
+                    await client.post(
+                        "https://slack.com/api/chat.postMessage",
+                        headers=slack_headers,
+                        json={"channel": channel, "blocks": blocks}
+                    )
+                    logger.info(f"Sent price alert for {url} to {channel}")
                 except Exception as e:
                     logger.error(f"Failed to send alert to {channel}: {e}")
+
+            # Send a daily run summary to SHOPPER_ALERT_CHANNEL if configured
+            summary_channel = os.environ.get("SHOPPER_ALERT_CHANNEL")
+            if summary_channel:
+                if alerts:
+                    summary = (
+                        f"📊 *Daily Price Check — {run_time}*\n"
+                        f"✅ Sent *{len(alerts)}* price change alert(s) to tracked channels."
+                    )
+                else:
+                    summary = (
+                        f"📊 *Daily Price Check — {run_time}*\n"
+                        f"✅ All tracked products are at their last-known price. No changes detected."
+                    )
+                try:
+                    await client.post(
+                        "https://slack.com/api/chat.postMessage",
+                        headers=slack_headers,
+                        json={"channel": summary_channel, "text": summary}
+                    )
+                    logger.info(f"Sent daily summary to {summary_channel}")
+                except Exception as e:
+                    logger.error(f"Failed to send daily summary: {e}")
 
     background_tasks.add_task(run_daily_checks)
     return {"status": "Daily check triggered"}
