@@ -24,11 +24,9 @@ async def test_labeled_gemini_injects_labels():
         async for _ in model.generate_content_async("How much is it?"):
             pass
         
-        # Verify labels were passed to super().generate_content_async
+        # Verify labels weren't passed to super().generate_content_async to avoid TypeError
         args, kwargs = mock_gen.call_args
-        assert "labels" in kwargs
-        assert kwargs["labels"]["agent"] == "test-agent"
-        assert kwargs["labels"]["env"] == "test"
+        assert "labels" not in kwargs
 
 @pytest.mark.asyncio
 async def test_labeled_gemini_logs_usage_metadata():

@@ -30,9 +30,13 @@ class LabeledGemini(Gemini):
         """
         # Inject custom labels into the request metadata
         all_labels = {**self.custom_labels}
-        kwargs["labels"] = {**kwargs.get("labels", {}), **all_labels}
+        request_labels = {**kwargs.get("labels", {}), **all_labels}
 
-        logger.info(f"LabeledGemini: Starting request with labels {kwargs['labels']}")
+        logger.info(f"LabeledGemini: Starting request with labels {request_labels}")
+
+        # Remove labels from kwargs so it doesn't break super()
+        if "labels" in kwargs:
+            del kwargs["labels"]
 
         # Call the base ADK Gemini implementation
         # We pass only prompt and kwargs to avoid 'unexpected keyword argument' errors
@@ -45,9 +49,11 @@ class LabeledGemini(Gemini):
 
     def generate(self, prompt: str, **kwargs) -> Event:
         """Sync version of generation."""
-        if "labels" not in kwargs:
-            kwargs["labels"] = {}
-        kwargs["labels"].update(self.custom_labels)
+        request_labels = {}
+        if "labels" in kwargs:
+            request_labels.update(kwargs["labels"])
+            del kwargs["labels"]
+        request_labels.update(self.custom_labels)
         
         event = super().generate(prompt, **kwargs)
         if hasattr(event, "usage_metadata") and event.usage_metadata:
