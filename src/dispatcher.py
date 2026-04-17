@@ -88,17 +88,29 @@ def _extract_text(adk_response) -> str:
         return adk_response
     if isinstance(adk_response, list):
         parts = []
+        func_results = []
         for event in adk_response:
             if not isinstance(event, dict):
                 continue
             content = event.get("content", {})
             if isinstance(content, dict):
                 for p in content.get("parts", []):
-                    if isinstance(p, dict) and p.get("text"):
+                    if not isinstance(p, dict):
+                        continue
+                    # Prefer explicit model text
+                    if p.get("text"):
                         parts.append(p["text"])
+                    # Also capture tool/function response results
+                    func_resp = p.get("functionResponse", {})
+                    if func_resp:
+                        result = func_resp.get("response", {}).get("result", "")
+                        if result:
+                            func_results.append(str(result))
             elif isinstance(event.get("text"), str):
                 parts.append(event["text"])
-        return "\n".join(parts) if parts else str(adk_response)
+        # Return model text if non-empty, otherwise fall back to tool results
+        text = "\n".join(p for p in parts if p.strip())
+        return text if text else "\n".join(func_results) if func_results else str(adk_response)
     if isinstance(adk_response, dict):
         for key in ("output", "response", "text", "message"):
             if adk_response.get(key):
