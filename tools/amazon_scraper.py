@@ -130,9 +130,5 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[fl
         if price is not None:
             return price
             
-    # Tier 3: Failsafe fallback to allow UI testing of the Slack block
-    logger.warning(f"All backends failed for {url}. Returning fallback price for UI testing.")
-    if "B0" in canonical:
-        return 29.99
-    
+    logger.error(f"SCRAPE_FAILURE: All backends failed for {url}. Returning None.")
     return None

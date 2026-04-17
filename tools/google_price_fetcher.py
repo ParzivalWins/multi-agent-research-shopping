@@ -23,8 +23,28 @@ _PRICE_LOOSE_RE = re.compile(r"\$?([\d,]+\.\d{2})")
 
 
 def _parse_price_from_text(text: str) -> Optional[float]:
-    """Extract the first dollar-style numeric price from model output."""
-    # Remove commas and find price patterns like 799.00 or 1,299.99
+    """Extract the current/final dollar-style price from model output.
+
+    Strategy:
+      1. Search for a price that follows a 'current / now / today / is' keyword
+         to avoid grabbing historical "was $X" prices when the model cites
+         multiple numbers.
+      2. Fall back to the first price-like pattern in the text.
+    """
+    # Anchored patterns: price that immediately follows context keywords
+    _CURRENT_PRICE_RE = re.compile(
+        r"(?:current(?:ly)?|now|today|is|listed?\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
+        r"[^\d$]*\$?([\d,]+\.\d{2})",
+        re.IGNORECASE,
+    )
+    m = _CURRENT_PRICE_RE.search(text)
+    if m:
+        try:
+            return float(m.group(1).replace(",", ""))
+        except ValueError:
+            pass
+
+    # Fallback: first price pattern anywhere in the text
     matches = _PRICE_RE.findall(text)
     if matches:
         try:
