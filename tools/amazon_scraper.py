@@ -42,9 +42,9 @@ def _run_apify_ecommerce(url: str, token: Optional[str] = None) -> dict:
 
     try:
         client = ApifyClient(token)
-        # The e-commerce-scraping-tool uses 'productDetailUrls' as an array of strings
+        # The e-commerce-scraping-tool uses 'detailsUrls' as an array of strings
         run_input = {
-            "productDetailUrls": [url],
+            "detailsUrls": [url],
             "maxProductResults": 1,
         }
         logger.info(f"Calling Apify e-commerce-scraping-tool with input: {run_input}")
