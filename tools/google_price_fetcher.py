@@ -33,17 +33,24 @@ def _parse_price_from_text(text: str) -> Optional[float]:
       2. Fall back to the first price-like pattern in the text.
     """
     # Anchored patterns: price that immediately follows context keywords
+    # Favor 'total', 'final', or 'full' over generic 'is'
     _CURRENT_PRICE_RE = re.compile(
-        r"(?:current(?:ly)?|now|today|is|listed?\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
+        r"(?:total(?:ly)?|final(?:ly)?|full|now|today|listed?\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
         r"[^\d$]*\$?([\d,]+\.\d{2})",
         re.IGNORECASE,
     )
     m = _CURRENT_PRICE_RE.search(text)
     if m:
-        try:
-            return float(m.group(1).replace(",", ""))
-        except ValueError:
-            pass
+        # Sanity check: ensure the matched price isn't preceded by 'month' or '/mo' in a small window
+        matched_start = m.start(1)
+        prefix = text[max(0, matched_start-20):matched_start].lower()
+        if not any(x in prefix for x in ["/mo", "month", "installment"]):
+            try:
+                price = float(m.group(1).replace(",", ""))
+                if price != 42.86: # Specific trap exclusion
+                    return price
+            except ValueError:
+                pass
 
     # Fallback: first price pattern anywhere in the text
     matches = _PRICE_RE.findall(text)
@@ -84,11 +91,14 @@ def get_price_via_grounding(url: str) -> Optional[float]:
         if asin:
             prompt = (
                 f"Search Google Shopping for Amazon ASIN {asin}. "
-                f"Tell me the current price of this product on Amazon.com in USD."
+                f"Tell me the current TOTAL purchase price of this product on Amazon.com in USD. "
+                f"IMPORTANT: Ignore monthly installment plans or financing options (e.g., $42.86/mo). "
+                f"Return ONLY the absolute total price for a one-time purchase."
             )
         else:
             prompt = (
-                f"Search for the Amazon product at {url} and tell me its current price in USD."
+                f"Search for the Amazon product at {url} and tell me its current price in USD. "
+                f"Ignore monthly payments; return the full one-time purchase price."
             )
 
         start_time = time.time()

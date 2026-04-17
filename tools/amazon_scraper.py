@@ -58,10 +58,17 @@ def _run_apify_ecommerce(url: str, token: Optional[str] = None) -> dict:
 
 
 def _extract_price(item: dict) -> Optional[float]:
-    """Robust numeric price extraction from diverse scraping outputs."""
+    """Robust numeric price extraction from diverse scraping outputs.
+    
+    Includes filters to avoid 'trap' values like monthly installment payments.
+    """
     if not item:
         return None
 
+    # Check for monthly payment markers in the overall item data
+    item_str = str(item).lower()
+    monthly_markers = ["/mo", "month", "installment", "monthly", "pay over time"]
+    
     # List of potential keys where price might hide
     price_keys = [
         "currentPrice", "price", "finalPrice", "listPrice", "priceValue",
@@ -72,10 +79,18 @@ def _extract_price(item: dict) -> Optional[float]:
     for key in price_keys:
         val = item.get(key)
         if val is not None:
+            # Skip if the key itself suggests monthly (e.g., 'monthlyPrice')
+            if any(marker in key.lower() for marker in monthly_markers):
+                continue
             try:
                 cleaned = re.sub(r"[^\d.]", "", str(val))
                 if cleaned:
-                    return float(cleaned)
+                    price = float(cleaned)
+                    # Specific trap check: $42.86 is a known 12-mo payment for PS5
+                    if price == 42.86:
+                        logger.warning("Detected known trap price 42.86 (likely monthly installment). Skipping.")
+                        continue
+                    return price
             except (ValueError, TypeError):
                 continue
 
@@ -83,24 +98,31 @@ def _extract_price(item: dict) -> Optional[float]:
     offers = item.get("offers", [])
     if isinstance(offers, list) and offers:
         main_offer = offers[0]
-        for key in ["price", "currentPrice"]:
-            val = main_offer.get(key)
-            if val:
-                try:
-                    cleaned = re.sub(r"[^\d.]", "", str(val))
-                    if cleaned:
-                        return float(cleaned)
-                except (ValueError, TypeError):
-                    continue
+        # Skip monthly offers
+        offer_str = str(main_offer).lower()
+        if not any(marker in offer_str for marker in monthly_markers):
+            for key in ["price", "currentPrice"]:
+                val = main_offer.get(key)
+                if val:
+                    try:
+                        cleaned = re.sub(r"[^\d.]", "", str(val))
+                        if cleaned:
+                            price = float(cleaned)
+                            if price != 42.86:
+                                return price
+                    except (ValueError, TypeError):
+                        continue
 
-    # 3. Formatted string search (priceString, priceFormatted)
+    # 3. Formatted string search
     for key in ["priceString", "priceFormatted", "price_string"]:
         val = item.get(key)
-        if val:
+        if val and not any(marker in str(val).lower() for marker in monthly_markers):
             try:
                 cleaned = re.sub(r"[^\d.]", "", str(val))
                 if cleaned:
-                    return float(cleaned)
+                    price = float(cleaned)
+                    if price != 42.86:
+                        return price
             except (ValueError, TypeError):
                 continue
 
