@@ -1,9 +1,9 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from src.shopper_logic import start_tracking, stop_tracking, check_prices
+from src.shopper import start_tracking, stop_tracking, check_prices
 
-@patch("src.shopper_logic.get_amazon_price")
-@patch("src.shopper_logic.add_tracked_product")
+@patch("src.shopper.get_amazon_price")
+@patch("src.shopper.add_tracked_product")
 def test_start_tracking_success(mock_add, mock_get_price):
     mock_get_price.return_value = 19.99
     mock_add.return_value = True
@@ -14,7 +14,7 @@ def test_start_tracking_success(mock_add, mock_get_price):
     assert "$19.99" in result
     mock_add.assert_called_once_with("http://amazon.com/item", "C123", 19.99)
 
-@patch("src.shopper_logic.get_amazon_price")
+@patch("src.shopper.get_amazon_price")
 def test_start_tracking_scrape_fail(mock_get_price):
     mock_get_price.return_value = None
 
@@ -22,15 +22,15 @@ def test_start_tracking_scrape_fail(mock_get_price):
 
     assert "Failed to retrieve the initial price" in result
 
-@patch("src.shopper_logic.remove_tracked_product")
+@patch("src.shopper.remove_tracked_product")
 def test_stop_tracking(mock_remove):
     mock_remove.return_value = True
     result = stop_tracking("http://amazon.com/item")
     assert "Successfully stopped tracking" in result
 
-@patch("src.shopper_logic.get_all_tracked_products")
-@patch("src.shopper_logic.get_amazon_price")
-@patch("src.shopper_logic.update_product_price")
+@patch("src.shopper.get_all_tracked_products")
+@patch("src.shopper.get_amazon_price")
+@patch("src.shopper.update_product_price")
 def test_check_prices(mock_update, mock_get_price, mock_get_all):
     mock_get_all.return_value = {
         "http://amazon.com/item1": {"channel": "C1", "price": 20.00},

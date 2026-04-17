@@ -131,3 +131,9 @@ Learning: The `visual-researcher` agent, despite using Playwright, can operate r
 Action:
 I reduced the `visual-researcher` memory allocation from `1Gi` to `256Mi` in `.github/workflows/deploy.yml`. I also removed `ContextCacheConfig` from `researcher_agent/agent.py` to simplify the agent lifecycle and maintain a leaner initialization state, prioritizing the `LabeledGemini` wrapper for precise cost tracking instead.
 
+
+## $(date +%Y-%m-%d) - [Optimization] Audit Fixes: Token Bloat & Cloud Run Memory
+Learning: The Apify Google Search scraper was returning `None` fields directly from the item because the actual search results were nested in the `organicResults` array. This caused token bloat by sending empty fields to the LLM. Furthermore, the Cloud Run memory for some agents was over-provisioned at 512Mi, contrary to the lightweight Python agent guidelines.
+
+Action:
+I updated the Apify parsing logic in `src/researcher.py` to correctly iterate over the `organicResults` array. I also upgraded the LLM model for the researcher to `gemini-2.5-flash` for better speed/cost efficiency, and lowered the `--memory` limit for the remaining agents in `.github/workflows/deploy.yml` from 512Mi to 256Mi.
