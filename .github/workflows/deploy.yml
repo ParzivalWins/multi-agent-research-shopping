@@ -148,7 +148,6 @@ jobs:
               --time-zone="America/Los_Angeles" \
               --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
               --http-method=POST \
-              --headers="Content-Type=application/json" \
               --message-body='{"source":"cloud-scheduler"}' \
               --location=$REGION \
               --project=$PROJECT
@@ -158,7 +157,6 @@ jobs:
               --time-zone="America/Los_Angeles" \
               --uri="${DISPATCHER_URL}/trigger/daily-shopper" \
               --http-method=POST \
-              --headers="Content-Type=application/json" \
               --message-body='{"source":"cloud-scheduler"}' \
               --location=$REGION \
               --project=$PROJECT
