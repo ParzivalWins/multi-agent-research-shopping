@@ -13,6 +13,7 @@ Backend controlled by PRICE_BACKEND env var:
 import os
 import re
 import logging
+import time
 from typing import Optional
 from apify_client import ApifyClient
 from tools.google_price_fetcher import get_price_via_grounding
@@ -124,7 +125,9 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[fl
             logger.warning(f"Grounding failed in tool: {e}")
 
     # Tier 2: Apify
+    start_apify = time.time()
     item = _run_apify_ecommerce(canonical, apify_token)
+    logger.info(f"Apify ecommerce tier took {time.time() - start_apify:.2f}s")
     if item:
         price = _extract_price(item)
         if price is not None:

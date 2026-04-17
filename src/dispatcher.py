@@ -212,7 +212,8 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
         if research_context:
             shopper_prompt = f"Using this research context:\n{research_context}\n\n{shopper_prompt}"
 
-        async with httpx.AsyncClient(timeout=60.0) as client:
+        async with httpx.AsyncClient(timeout=180.0) as client:
+            logger.info(f"Connecting to Shopper Agent at {SHOPPER_URL}...")
             events = await _adk_run(client, SHOPPER_URL, "shopper_agent", "slack-user", shopper_prompt)
             result_text = _extract_text(events)
 
@@ -247,10 +248,13 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
                 await client.post(response_url, json={"blocks": blocks})
 
     except Exception as e:
-        logger.error(f"Failed to start tracking: {e}")
+        logger.error(f"Failed to start tracking for {url}: {e!r}", exc_info=True)
         if response_url:
             async with httpx.AsyncClient() as client:
-                await client.post(response_url, json={"text": f"Failed to start tracking: {e}"})
+                error_msg = f"Failed to start tracking: {e!r}"
+                if "TimeoutException" in str(type(e)):
+                    error_msg = f"⏳ Tracking request timed out after 180s. The product search is taking longer than expected. Please try again in a few minutes or provide a direct Amazon URL."
+                await client.post(response_url, json={"text": error_msg})
 
 async def process_review(command_text: str, channel_id: str, response_url: str):
     logger.info(f"Background task: Running Judge Review for {command_text}")

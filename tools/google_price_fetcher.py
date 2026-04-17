@@ -11,6 +11,7 @@ Overage: $35/1,000 prompts (unlikely to hit for our use case).
 import os
 import re
 import logging
+import time
 from typing import Optional
 
 from google import genai
@@ -90,6 +91,7 @@ def get_price_via_grounding(url: str) -> Optional[float]:
                 f"Search for the Amazon product at {url} and tell me its current price in USD."
             )
 
+        start_time = time.time()
         response = client.models.generate_content(
             model="gemini-2.5-flash",
             contents=prompt,
@@ -97,6 +99,7 @@ def get_price_via_grounding(url: str) -> Optional[float]:
                 tools=[{"google_search": {}}],
             ),
         )
+        logger.info(f"Grounding API call took {time.time() - start_time:.2f}s")
 
         # Primary: parse the model's text response
         raw_text = (response.text or "").strip()
