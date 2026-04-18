@@ -33,27 +33,35 @@ def _normalize_amazon_url(url: str) -> str:
     return url
 
 
-def _run_apify_ecommerce(url: str, token: Optional[str] = None) -> dict:
-    """Run the apify/e-commerce-scraping-tool (PPE Actor)."""
+def _run_apify_amazon(url: str, token: Optional[str] = None) -> dict:
+    """Run the apify/amazon-product-scraper actor (Amazon-specific, handles bot detection)."""
     token = token or os.environ.get("APIFY_API_TOKEN") or os.environ.get("APIFY_PAT")
     if not token:
         logger.error("APIFY_API_TOKEN/PAT not set")
         return {}
 
+    # Extract ASIN for the Amazon-specific actor
+    asin_match = _ASIN_RE.search(url)
+    asin = asin_match.group(1) if asin_match else None
+
     try:
         client = ApifyClient(token)
-        # The e-commerce-scraping-tool uses 'detailsUrls' as an array of OBJECTS
-        run_input = {
-            "detailsUrls": [{"url": url}],
-            "maxProductResults": 1,
-        }
-        logger.info(f"Calling Apify e-commerce-scraping-tool with input: {run_input}")
-        run = client.actor("apify/e-commerce-scraping-tool").call(run_input=run_input)
+        if asin:
+            run_input = {"asinList": [asin], "maxItems": 1}
+            actor_id = "apify/amazon-product-scraper"
+        else:
+            # Fallback to generic e-commerce actor if no ASIN
+            run_input = {"detailsUrls": [{"url": url}], "maxProductResults": 1}
+            actor_id = "apify/e-commerce-scraping-tool"
         
+        logger.info(f"Calling Apify {actor_id} with input: {run_input}")
+        run = client.actor(actor_id).call(run_input=run_input)
         results = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+        if results:
+            logger.info(f"Apify returned keys: {list(results[0].keys())}")
         return results[0] if results else {}
     except Exception as e:
-        logger.error(f"Apify ecommerce failed: {e}")
+        logger.error(f"Apify amazon scraper failed: {e}")
         return {}
 
 
@@ -98,23 +106,30 @@ def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[f
         except (ValueError, TypeError):
             continue
 
-    # 2. Nested 'offers' or 'pricing' search
+    # 2. Nested 'offers' or 'pricing' — handles BOTH dict and list formats
     for container_key in ["offers", "pricing"]:
-        container = item.get(container_key, [])
-        if isinstance(container, list) and container:
-            for entry in container[:3]: # check first few entries
-                entry_str = str(entry).lower()
-                if not any(marker in entry_str for marker in monthly_markers):
-                    for key in ["price", "currentPrice", "value"]:
-                        val = entry.get(key)
-                        if val:
-                            try:
-                                cleaned = re.sub(r"[^\d.]", "", str(val))
-                                if cleaned:
-                                    price = float(cleaned)
-                                    return price
-                            except (ValueError, TypeError):
-                                continue
+        container = item.get(container_key)
+        if not container:
+            continue
+        # Normalize: wrap a plain dict into a list for uniform handling
+        entries = [container] if isinstance(container, dict) else container
+        if not isinstance(entries, list):
+            continue
+        for entry in entries[:3]:
+            entry_str = str(entry).lower()
+            if any(marker in entry_str for marker in monthly_markers):
+                continue
+            for key in ["price", "currentPrice", "value", "lowPrice"]:
+                val = entry.get(key)
+                if val is not None and str(val).strip() not in ("", "None", "null"):
+                    try:
+                        cleaned = re.sub(r"[^\d.]", "", str(val))
+                        if cleaned:
+                            price = float(cleaned)
+                            if price > 0:
+                                return price
+                    except (ValueError, TypeError):
+                        continue
 
     # 3. Formatted string search
     for key in ["priceString", "priceFormatted", "price_string", "formattedPrice"]:
@@ -188,10 +203,10 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None, hint_price: Op
         except Exception as e:
             logger.warning(f"Grounding tier failed: {e}")
 
-    # Tier 2: Apify Fallback
+    # Tier 2: Apify Amazon Scraper Fallback
     start_apify = time.time()
-    item = _run_apify_ecommerce(canonical, apify_token)
-    logger.info(f"Apify ecommerce tier took {time.time() - start_apify:.2f}s")
+    item = _run_apify_amazon(canonical, apify_token)
+    logger.info(f"Apify amazon scraper tier took {time.time() - start_apify:.2f}s")
     if item:
         p = _extract_price(item, hint_price=hint_price)
         if p is not None and validate(p):
