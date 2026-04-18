@@ -131,3 +131,9 @@ Learning: The `visual-researcher` agent, despite using Playwright, can operate r
 Action:
 I reduced the `visual-researcher` memory allocation from `1Gi` to `256Mi` in `.github/workflows/deploy.yml`. I also removed `ContextCacheConfig` from `researcher_agent/agent.py` to simplify the agent lifecycle and maintain a leaner initialization state, prioritizing the `LabeledGemini` wrapper for precise cost tracking instead.
 
+## 2026-04-14 - [Optimization] Cloud Run Memory Tuning (Again)
+Learning: The lightweight Python agents were still over-provisioned with the `512Mi` Cloud Run memory allocation in `deploy.yml`. Since these agents are small, this over-provisioning caused unnecessary idle costs on GCP.
+
+Action:
+I reduced `--memory=512Mi` to `--memory=256Mi` in the deployment commands within `.github/workflows/deploy.yml` for the Researcher and Shopper apps. This brings them in line with the Visual Researcher, actively reducing GCP spend and keeping us safely within our budget.
+
