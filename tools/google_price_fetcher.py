@@ -107,7 +107,7 @@ def get_price_via_grounding(url: str) -> Optional[float]:
 
         start_time = time.time()
         response = client.models.generate_content(
-            model="gemini-1.5-flash-002",
+            model="gemini-2.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
                 tools=[{"google_search": {}}],

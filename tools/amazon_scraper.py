@@ -69,10 +69,10 @@ def _extract_price(item: dict) -> Optional[float]:
     item_str = str(item).lower()
     monthly_markers = ["/mo", "month", "installment", "monthly", "pay over time"]
     
-    # List of potential keys where price might hide
+    # List of potential keys where price might hide (ordered by likelihood)
     price_keys = [
-        "currentPrice", "price", "finalPrice", "listPrice", "priceValue",
-        "regularPrice", "salePrice", "price_raw", "sale_price"
+        "currentPrice", "price", "finalPrice", "sellingPrice", "priceValue",
+        "regularPrice", "salePrice", "price_raw", "sale_price", "listPrice"
     ]
     
     # 1. Direct key search
@@ -83,38 +83,39 @@ def _extract_price(item: dict) -> Optional[float]:
             if any(marker in key.lower() for marker in monthly_markers):
                 continue
             try:
+                # Remove currency symbols, commas, and non-numeric chars (except decimal)
                 cleaned = re.sub(r"[^\d.]", "", str(val))
                 if cleaned:
                     price = float(cleaned)
-                    # Specific trap check: $42.86 is a known 12-mo payment for PS5
+                    # Global trap exclusion (exact match for identified monthlies)
                     if price == 42.86:
-                        logger.warning("Detected known trap price 42.86 (likely monthly installment). Skipping.")
+                        logger.warning(f"Detected known trap price 42.86 in key '{key}'. Skipping.")
                         continue
                     return price
             except (ValueError, TypeError):
                 continue
 
-    # 2. Nested 'offers' search
-    offers = item.get("offers", [])
-    if isinstance(offers, list) and offers:
-        main_offer = offers[0]
-        # Skip monthly offers
-        offer_str = str(main_offer).lower()
-        if not any(marker in offer_str for marker in monthly_markers):
-            for key in ["price", "currentPrice"]:
-                val = main_offer.get(key)
-                if val:
-                    try:
-                        cleaned = re.sub(r"[^\d.]", "", str(val))
-                        if cleaned:
-                            price = float(cleaned)
-                            if price != 42.86:
-                                return price
-                    except (ValueError, TypeError):
-                        continue
+    # 2. Nested 'offers' or 'pricing' search
+    for container_key in ["offers", "pricing"]:
+        container = item.get(container_key, [])
+        if isinstance(container, list) and container:
+            for entry in container[:3]: # check first few entries
+                entry_str = str(entry).lower()
+                if not any(marker in entry_str for marker in monthly_markers):
+                    for key in ["price", "currentPrice", "value"]:
+                        val = entry.get(key)
+                        if val:
+                            try:
+                                cleaned = re.sub(r"[^\d.]", "", str(val))
+                                if cleaned:
+                                    price = float(cleaned)
+                                    if price != 42.86:
+                                        return price
+                            except (ValueError, TypeError):
+                                continue
 
     # 3. Formatted string search
-    for key in ["priceString", "priceFormatted", "price_string"]:
+    for key in ["priceString", "priceFormatted", "price_string", "formattedPrice"]:
         val = item.get(key)
         if val and not any(marker in str(val).lower() for marker in monthly_markers):
             try:
@@ -126,6 +127,7 @@ def _extract_price(item: dict) -> Optional[float]:
             except (ValueError, TypeError):
                 continue
 
+    logger.debug(f"Price extraction failed. Available keys: {list(item.keys())}")
     return None
 
 
