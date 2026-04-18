@@ -5,8 +5,10 @@ from fastapi import FastAPI, Request, HTTPException
 from pydantic import BaseModel
 from datetime import datetime
 import json
+from urllib.parse import parse_qsl
 from google.cloud import storage
 from src.settings import settings
+from src.slack_auth import verify_slack_request
 
 BUCKET_NAME = settings.SHOPPER_STATE_BUCKET
 RESEARCH_DIR = "research_log"
@@ -24,6 +26,9 @@ SHOPPER_URL = os.environ.get("SHOPPER_URL", "https://shopper-372758856412.us-cen
 VISUAL_RESEARCHER_URL = os.environ.get("VISUAL_RESEARCHER_URL", "https://visual-researcher-372758856412.us-central1.run.app")
 JUDGE_URL = os.environ.get("JUDGE_URL", "https://judge-372758856412.us-central1.run.app")
 SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN") or os.environ.get("SLACK_BOT_USER_AUTH_TOKEN")
+SLACK_SIGNING_SECRET = settings.SLACK_SIGNING_SECRET
+SLACK_ALERT_CHANNEL = os.environ.get("SLACK_ALERT_CHANNEL") or os.environ.get("SHOPPER_ALERT_CHANNEL")
+ENABLE_JUDGE_REVIEW = os.environ.get("ENABLE_JUDGE_REVIEW", "false").lower() == "true"
 
 class ResearchRequest(BaseModel):
     query: str
@@ -123,15 +128,92 @@ def _extract_text(adk_response) -> str:
     return str(adk_response)
 
 
+async def _post_to_slack_channel(text: str, channel: str | None = None, blocks: list | None = None):
+    target_channel = channel or SLACK_ALERT_CHANNEL
+    if not (SLACK_BOT_TOKEN and target_channel):
+        return
+
+    payload = {"channel": target_channel}
+    if blocks:
+        payload["blocks"] = blocks
+    else:
+        payload["text"] = text
+
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            await client.post(
+                "https://slack.com/api/chat.postMessage",
+                headers={
+                    "Authorization": f"Bearer {SLACK_BOT_TOKEN}",
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+    except Exception as exc:
+        logger.error(f"Failed to send Slack notification: {exc}")
+
+
+async def _maybe_alert_scrape_failure(agent_name: str, command_text: str, response_text: str):
+    if "SCRAPE_FAILURE" not in response_text and "Failed:" not in response_text:
+        return
+    await _post_to_slack_channel(
+        text=(
+            f"SCRAPE_FAILURE detected from *{agent_name}*.\n"
+            f"Query: `{command_text}`\n"
+            f"Response: {response_text[:1000]}"
+        )
+    )
+
+
+async def _judge_response(command_text: str, response_text: str, channel_id: str = "slack-user") -> str:
+    if not ENABLE_JUDGE_REVIEW or not response_text.strip():
+        return response_text
+
+    judge_prompt = (
+        "Review the following agent response for accuracy, clarity, and actionability. "
+        "If it is already high quality, lightly polish it. If it is weak, rewrite it concisely.\n\n"
+        f"[User Request]\n{command_text}\n\n"
+        f"[Agent Response]\n{response_text}"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            events = await _adk_run(client, JUDGE_URL, "judge_agent", channel_id, judge_prompt)
+            judged_text = _extract_text(events).strip()
+            return judged_text or response_text
+    except Exception as exc:
+        logger.error(f"Judge review failed, falling back to original response: {exc}")
+        return response_text
+
+
+@app.get("/health")
+async def health():
+    return {
+        "status": "ok",
+        "services": {
+            "researcher_url": RESEARCHER_URL,
+            "shopper_url": SHOPPER_URL,
+            "visual_researcher_url": VISUAL_RESEARCHER_URL,
+            "judge_url": JUDGE_URL,
+        },
+        "features": {
+            "judge_review_enabled": ENABLE_JUDGE_REVIEW,
+            "slack_alert_channel_configured": bool(SLACK_ALERT_CHANNEL),
+            "slack_signing_secret_configured": bool(SLACK_SIGNING_SECRET),
+        },
+    }
+
+
 async def process_research(command_text: str, response_url: str):
     logger.info(f"Background task: Forwarding query to Research Agent: {command_text}")
     try:
         async with httpx.AsyncClient(timeout=300.0) as client:
             result = await _adk_run(client, RESEARCHER_URL, "researcher_agent", "slack-user", command_text)
             extracted_text = _extract_text(result)
+            extracted_text = await _judge_response(command_text, extracted_text)
             text_result = f"*Research Results:*\n{extracted_text}"
             # Persist for A2A handoff context
             _save_research_log(command_text, extracted_text)
+            await _maybe_alert_scrape_failure("researcher_agent", command_text, extracted_text)
     except Exception as e:
         logger.error(f"Failed to reach Research Agent: {e}")
         text_result = f"Failed to perform research: {e}"
@@ -151,9 +233,11 @@ async def process_visual_research(command_text: str, response_url: str):
         async with httpx.AsyncClient(timeout=120.0) as client:
             result = await _adk_run(client, VISUAL_RESEARCHER_URL, "visual_researcher_agent", "slack-user", command_text)
             extracted_text = _extract_text(result)
+            extracted_text = await _judge_response(command_text, extracted_text)
             text_result = f"*Visual Research Results:*\n{extracted_text}"
             # Persist for A2A handoff context
             _save_research_log(command_text, extracted_text)
+            await _maybe_alert_scrape_failure("visual_researcher_agent", command_text, extracted_text)
     except Exception as e:
         logger.error(f"Failed to reach Visual Research Agent: {e}")
         text_result = f"Failed to perform visual research: {e}"
@@ -415,20 +499,24 @@ async def trigger_daily_shopper(background_tasks: BackgroundTasks):
 async def slack_events(request: Request, background_tasks: BackgroundTasks):
     """Handle Slack events and URL verification"""
     content_type = request.headers.get("content-type", "")
+    raw_body = await request.body()
 
+    if not verify_slack_request(
+        signing_secret=SLACK_SIGNING_SECRET,
+        headers=request.headers,
+        body=raw_body,
+    ):
+        raise HTTPException(status_code=401, detail="Slack signature verification failed")
 
     if "application/json" in content_type:
         try:
-            data = await request.json()
+            data = json.loads(raw_body.decode("utf-8") or "{}")
         except Exception:
             raise HTTPException(status_code=400, detail="Invalid JSON body")
-        
-        # URL verification
+
         if data.get("type") == "url_verification":
             return {"challenge": data.get("challenge")}
 
-        # Handle Block Kit interactions (like our stop tracking button)
-        import json
         if "payload" in data:
             payload = json.loads(data["payload"])
             if payload.get("type") == "block_actions":
@@ -436,8 +524,13 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
                         async with httpx.AsyncClient(timeout=30.0) as shopper_client:
-                            events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent",
-                                                    "slack-user", f"Stop tracking {url_to_stop}")
+                            events = await _adk_run(
+                                shopper_client,
+                                SHOPPER_URL,
+                                "shopper_agent",
+                                "slack-user",
+                                f"Stop tracking {url_to_stop}",
+                            )
                             result_msg = _extract_text(events)
 
                         response_url = payload.get("response_url")
@@ -451,12 +544,8 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
         response_url = None
         channel_id = data.get("event", {}).get("channel", "")
     else:
-        # Form encoded Slash Command
-        form_data = await request.form()
-        data = dict(form_data)
+        data = dict(parse_qsl(raw_body.decode("utf-8"), keep_blank_values=True))
 
-        # Check if it's an interactive payload URL encoded
-        import json
         if "payload" in data:
             payload = json.loads(data["payload"])
             if payload.get("type") == "block_actions":
@@ -464,8 +553,13 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
                         async with httpx.AsyncClient(timeout=30.0) as shopper_client:
-                            events = await _adk_run(shopper_client, SHOPPER_URL, "shopper_agent",
-                                                    "slack-user", f"Stop tracking {url_to_stop}")
+                            events = await _adk_run(
+                                shopper_client,
+                                SHOPPER_URL,
+                                "shopper_agent",
+                                "slack-user",
+                                f"Stop tracking {url_to_stop}",
+                            )
                             result_msg = _extract_text(events)
 
                         response_url = payload.get("response_url")
@@ -480,7 +574,7 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
         channel_id = data.get("channel_id", "")
 
     # Handle /amazon-shopper (direct URL or research-assisted product name)
-    if command_name.lower() in ["/amazon-shopper"]:
+    if command_name.lower() in ["/amazon-shopper", "/amazon-shopping"]:
         if not command_text:
             return {"text": "Please provide an Amazon URL or product name: `/amazon-shopper [url or product name]`"}
         background_tasks.add_task(process_shopper_tracking, command_text, channel_id, response_url)

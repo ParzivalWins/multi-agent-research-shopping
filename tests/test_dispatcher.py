@@ -1,17 +1,27 @@
 import pytest
+import time
+import hmac
+import hashlib
 from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
 from src.dispatcher import app
 
 client = TestClient(app)
 
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", None)
 def test_slack_events_url_verification():
     response = client.post("/slack/events", json={"type": "url_verification", "challenge": "test_challenge"})
     assert response.status_code == 200
     assert response.json() == {"challenge": "test_challenge"}
 
-@patch("src.dispatcher.httpx.AsyncClient.post")
-def test_slack_events_amazon_shopper(mock_post):
+def test_health():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", None)
+@patch("src.dispatcher.process_shopper_tracking")
+def test_slack_events_amazon_shopper(mock_process):
     response = client.post(
         "/slack/events",
         data={
@@ -24,9 +34,9 @@ def test_slack_events_amazon_shopper(mock_post):
     )
     assert response.status_code == 200
     assert "Initializing Amazon Shopper" in response.json()["text"]
+    mock_process.assert_called_once()
 
-    # Process gets called in background, but the background_tasks mechanism works
-
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", None)
 @patch("src.dispatcher.httpx.AsyncClient.post")
 @patch("src.dispatcher.SLACK_BOT_TOKEN", "fake_token")
 def test_trigger_daily_shopper(mock_post):
@@ -42,13 +52,19 @@ def test_trigger_daily_shopper(mock_post):
     assert response.json() == {"status": "Daily check triggered"}
     # Background task fires the mock post internally
 
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", None)
 @patch("src.dispatcher.httpx.AsyncClient.post")
 def test_slack_events_stop_tracking_interaction(mock_post):
     import json
-    mock_res = MagicMock()
-    mock_res.status_code = 200
-    mock_res.json.return_value = {"id": "session123"}
-    mock_post.return_value = mock_res
+    session_res = MagicMock()
+    session_res.raise_for_status.return_value = None
+    session_res.json.return_value = {"id": "session123"}
+    run_res = MagicMock()
+    run_res.raise_for_status.return_value = None
+    run_res.json.return_value = [{"content": {"parts": [{"text": "Stopped tracking"}]}}]
+    response_res = MagicMock()
+    response_res.raise_for_status.return_value = None
+    mock_post.side_effect = [session_res, run_res, response_res]
 
     payload = {
         "type": "block_actions",
@@ -64,3 +80,33 @@ def test_slack_events_stop_tracking_interaction(mock_post):
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", "secret")
+def test_slack_signature_verification_failure():
+    response = client.post(
+        "/slack/events",
+        data={"command": "/research", "text": "mac mini"},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
+    assert response.status_code == 401
+
+@patch("src.dispatcher.SLACK_SIGNING_SECRET", "secret")
+def test_slack_signature_verification_success():
+    body = "command=%2Fresearch&text=mac+mini"
+    timestamp = str(int(time.time()))
+    signature = "v0=" + hmac.new(
+        b"secret",
+        f"v0:{timestamp}:{body}".encode(),
+        hashlib.sha256,
+    ).hexdigest()
+
+    response = client.post(
+        "/slack/events",
+        content=body,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Slack-Request-Timestamp": timestamp,
+            "X-Slack-Signature": signature,
+        },
+    )
+    assert response.status_code == 200

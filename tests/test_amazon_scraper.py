@@ -83,7 +83,7 @@ class TestAmazonScraper(unittest.TestCase):
         
         # Verify schema
         call_args = mock_client.actor.return_value.call.call_args
-        self.assertIn("detailsUrls", call_args[1]["run_input"])
+        self.assertIn("asinList", call_args[1]["run_input"])
 
 if __name__ == "__main__":
     unittest.main()

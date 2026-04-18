@@ -1,13 +1,10 @@
 import json
 import os
-import re
 import logging
 from typing import Optional, Dict, Any
 from google.adk import Agent
 from google.adk.apps import App
 from google.adk.apps.app import ContextCacheConfig
-from apify_client import ApifyClient
-from google.cloud import storage
 from src.settings import settings
 from src.cost_management import LabeledGemini
 
@@ -20,34 +17,12 @@ STATE_FILE = "shopper_state.json"
 PRICE_BACKEND = os.environ.get("PRICE_BACKEND", "grounding")
 
 from tools.amazon_scraper import get_amazon_price
-
-
-
-
-
-def _read_state() -> Dict[str, Any]:
-    try:
-        client = storage.Client()
-        bucket = client.bucket(BUCKET_NAME)
-        blob = bucket.blob(STATE_FILE)
-        if blob.exists():
-            return json.loads(blob.download_as_string())
-    except Exception as e:
-        logger.error(f"GCS read error: {e}")
-    return {}
-
-
-def _write_state(state: Dict[str, Any]) -> bool:
-    try:
-        client = storage.Client()
-        bucket = client.bucket(BUCKET_NAME)
-        bucket.blob(STATE_FILE).upload_from_string(
-            json.dumps(state, indent=2), content_type="application/json"
-        )
-        return True
-    except Exception as e:
-        logger.error(f"GCS write error: {e}")
-        return False
+from tools.gcs_helper import (
+    add_tracked_product,
+    get_all_tracked_products,
+    remove_tracked_product,
+    update_product_price,
+)
 
 
 def start_tracking(url: str, channel: str, hint_price: Optional[float] = None) -> str:
@@ -58,26 +33,21 @@ def start_tracking(url: str, channel: str, hint_price: Optional[float] = None) -
     price = get_amazon_price(url, hint_price=hint_price)
     if price is None:
         return f"Failed to retrieve the initial price for {url}. Please ensure it's a valid Amazon product URL."
-    state = _read_state()
-    state[url] = {"channel": channel, "price": price}
-    if _write_state(state):
+    if add_tracked_product(url, channel, price):
         return f"Now tracking {url}. Current price: ${price:.2f}. I will alert this channel if the price changes."
     return f"Failed to save tracking state for {url}."
 
 
 def stop_tracking(url: str) -> str:
     """Stops tracking an Amazon product. Call when a user asks to stop tracking."""
-    state = _read_state()
-    if url in state:
-        del state[url]
-        if _write_state(state):
-            return f"Successfully stopped tracking {url}."
-    return f"Stopped tracking {url} (was not being tracked)."
+    if remove_tracked_product(url):
+        return f"Successfully stopped tracking {url}."
+    return f"Failed to stop tracking {url}."
 
 
 def check_prices() -> str:
     """Checks all tracked products for price changes. Returns a JSON list of alerts."""
-    state = _read_state()
+    state = get_all_tracked_products()
     logger.info(f"Checking prices for {len(state)} tracked products.")
     alerts = []
     for url, data in state.items():
@@ -95,9 +65,7 @@ def check_prices() -> str:
                 "url": url,
                 "message": f"Price Alert! {url} has {direction} by ${diff:.2f}. Was: ${saved_price:.2f}, Now: ${current_price:.2f}.",
             })
-            state[url]["price"] = current_price
-    if alerts:
-        _write_state(state)
+            update_product_price(url, current_price)
     return json.dumps(alerts)
 
 

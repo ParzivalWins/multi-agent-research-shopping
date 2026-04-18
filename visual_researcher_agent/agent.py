@@ -1,6 +1,7 @@
 from __future__ import annotations
 import logging
 from google.adk import Agent
+from google.adk.apps import App
 from apify_client import ApifyClient
 from src.settings import settings
 from src.cost_management import LabeledGemini
@@ -166,3 +167,8 @@ else:
         """,
         tools=[visual_product_research, take_product_screenshot],
     )
+
+app = App(
+    name="visual_researcher_agent",
+    root_agent=root_agent,
+)

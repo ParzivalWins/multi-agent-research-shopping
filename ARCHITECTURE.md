@@ -29,9 +29,10 @@ flowchart TD
 
         subgraph CloudRun["Cloud Run Services"]
             DISP["Dispatcher\nFastAPI gateway\n(port 8080)"]
-            RES["Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
-            SHOP["Shopper Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
-            VR["Visual Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8000)"]
+            RES["Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8080)"]
+            SHOP["Shopper Agent\nADK api_server\ngemini-2.5-flash\n(port 8080)"]
+            VR["Visual Researcher Agent\nADK api_server\ngemini-2.5-flash\n(port 8080)"]
+            JUDGE["Judge Agent\nADK api_server\ngemini-2.5-flash\n(port 8080)"]
         end
 
         subgraph Storage["Storage"]
@@ -54,7 +55,7 @@ flowchart TD
     end
 
     %% Flow: user → Slack → Dispatcher
-    User -->|slash command| Slack
+    User -->|research / shopping requests| Slack
     CMD_R -->|POST /slack/events| DISP
     CMD_VR -->|POST /slack/events| DISP
     CMD_AS -->|POST /slack/events| DISP
@@ -64,11 +65,12 @@ flowchart TD
     DISP -->|"POST /run\n(newMessage)"| RES
     DISP -->|"POST /run\n(newMessage)"| SHOP
     DISP -->|"POST /run\n(newMessage)"| VR
+    DISP -->|"POST /run\n(review pass)"| JUDGE
     DISP -.->|"research-assisted\namazon URL lookup"| RES
 
     %% Agents → External
     RES -->|search queries| APIFY
-    VR -->|search + amazon queries| APIFY
+    VR -->|search + screenshot capture| APIFY
     SHOP -->|"Tier 1: Search Grounding"| VERTEX
     SHOP -->|"Tier 2-3: Apify fallback"| APIFY
 
@@ -76,6 +78,7 @@ flowchart TD
     RES <-->|LLM inference| VERTEX
     SHOP <-->|LLM inference| VERTEX
     VR <-->|LLM inference| VERTEX
+    JUDGE <-->|LLM inference| VERTEX
 
     %% Shopper → GCS
     SHOP -->|read/write state| GCS
@@ -89,6 +92,7 @@ flowchart TD
 
     %% Results back to Slack
     DISP -->|"response_url\nchat.postMessage"| User
+    JUDGE -.->|"backend-only review"| DISP
 
     %% Styling
     classDef cloudrun fill:#4285F4,color:#fff,stroke:none
@@ -97,7 +101,7 @@ flowchart TD
     classDef slack fill:#4A154B,color:#fff,stroke:none
     classDef cicd fill:#24292e,color:#fff,stroke:none
 
-    class DISP,RES,SHOP,VR cloudrun
+    class DISP,RES,SHOP,VR,JUDGE cloudrun
     class APIFY external
     class GCS,AR storage
     class CMD_R,CMD_VR,CMD_AS,BTN slack
@@ -110,8 +114,9 @@ flowchart TD
 |---|---|---|---|
 | `/research [product]` | `process_research()` | Researcher | `apify/google-search-scraper` |
 | `/visual-research [product]` | `process_visual_research()` | Visual Researcher | `apify/google-search-scraper` (×2: broad + Amazon) |
-| `/amazon-shopper [url]` | `process_shopper_tracking()` path 1 | Shopper | Gemini Search Grounding → `apify/amazon-product-scraper` → `epctex/amazon-scraper` + GCS |
-| `/amazon-shopper [name]` | `process_shopper_tracking()` path 2 | Researcher → Shopper | Researcher finds Amazon URL, Shopper tracks with waterfall |
+| `/amazon-shopper [url]` or `/amazon-shopping [url]` | `process_shopper_tracking()` path 1 | Shopper | Grounding-first price extraction with Apify fallback + GCS |
+| `/amazon-shopper [name]` or `/amazon-shopping [name]` | `process_shopper_tracking()` path 2 | Researcher → Shopper | Researcher finds Amazon URL, Shopper tracks with Grounding-first waterfall |
 | Stop Tracking button | block_actions handler | Shopper | GCS state deletion |
 | Cloud Scheduler (9 AM) | `POST /trigger/daily-shopper` | Shopper | Price check all tracked products → `chat.postMessage` |
+| Optional backend response review | `ENABLE_JUDGE_REVIEW=true` | Judge | Polishes high-value responses before Slack delivery |
 ```

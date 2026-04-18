@@ -20,6 +20,41 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Detect changed deployment surfaces
+        id: changes
+        shell: bash
+        run: |
+          CHANGED_FILES="$(git diff --name-only HEAD^ HEAD || true)"
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+
+          should_deploy() {
+            local patterns="$1"
+            if [[ -z "$CHANGED_FILES" ]]; then
+              echo "true"
+              return
+            fi
+            while IFS= read -r file; do
+              [[ -z "$file" ]] && continue
+              for pattern in $patterns; do
+                if [[ "$file" == $pattern ]]; then
+                  echo "true"
+                  return
+                fi
+              done
+            done <<< "$CHANGED_FILES"
+            echo "false"
+          }
+
+          echo "dispatcher=$(should_deploy '.github/workflows/* src/dispatcher.py src/slack_auth.py src/settings.py Dockerfile requirements.txt slack_app_manifest.json README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
+          echo "researcher=$(should_deploy '.github/workflows/* researcher_agent/* src/cost_management.py src/settings.py Dockerfile.researcher requirements.txt README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
+          echo "shopper=$(should_deploy '.github/workflows/* shopper_agent/* tools/* src/cost_management.py src/settings.py Dockerfile.shopper requirements.txt README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
+          echo "visual=$(should_deploy '.github/workflows/* visual_researcher_agent/* src/cost_management.py src/settings.py Dockerfile.visual-researcher requirements.txt README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
+          echo "judge=$(should_deploy '.github/workflows/* judge_agent/* src/cost_management.py src/settings.py Dockerfile.judge requirements.txt README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
+          echo "scheduler=$(should_deploy '.github/workflows/* src/dispatcher.py README.md ARCHITECTURE.md AGENTS.md')" >> "$GITHUB_OUTPUT"
 
       - name: Auth to Google Cloud (Workload Identity Federation)
         uses: google-github-actions/auth@v2
@@ -31,6 +66,7 @@ jobs:
         uses: google-github-actions/setup-gcloud@v2
 
       - name: Deploy Dispatcher (FastAPI)
+        if: steps.changes.outputs.dispatcher == 'true'
         run: |
           SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://shopper-n5nucwj4fa-uc.a.run.app")
           RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://researcher-n5nucwj4fa-uc.a.run.app")
@@ -45,14 +81,21 @@ jobs:
             --clear-base-image \
             --command="" \
             --args="" \
-            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL},SHOPPER_STATE_BUCKET=geminislackmulltiagentshop-shopper-state,SHOPPER_ALERT_CHANNEL=${{ secrets.SHOPPER_ALERT_CHANNEL }}" \
+            --set-env-vars="SLACK_BOT_TOKEN=${{ secrets.SLACK_BOT_USER_AUTH_TOKEN }},SLACK_SIGNING_SECRET=${{ secrets.SLACK_SIGNING_SECRET }},RESEARCHER_URL=${RESEARCHER_URL},SHOPPER_URL=${SHOPPER_URL},VISUAL_RESEARCHER_URL=${VISUAL_RESEARCHER_URL},JUDGE_URL=${JUDGE_URL},SHOPPER_STATE_BUCKET=geminislackmulltiagentshop-shopper-state,SHOPPER_ALERT_CHANNEL=${{ secrets.SHOPPER_ALERT_CHANNEL }},SLACK_ALERT_CHANNEL=${{ secrets.SHOPPER_ALERT_CHANNEL }},ENABLE_JUDGE_REVIEW=true" \
             --max-instances=1 \
             --memory=256Mi \
             --port=8080 \
             --timeout=300 \
             --tag=$DEPLOY_TAG
 
+      - name: Smoke Test Dispatcher
+        if: steps.changes.outputs.dispatcher == 'true'
+        run: |
+          DISPATCHER_URL=$(gcloud run services describe dispatcher --region=$REGION --project=$PROJECT --format='value(status.url)')
+          curl --fail --silent --show-error "${DISPATCHER_URL}/health"
+
       - name: Deploy Researcher (ADK)
+        if: steps.changes.outputs.researcher == 'true'
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.researcher $STAGE/Dockerfile
@@ -73,7 +116,14 @@ jobs:
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
             --tag=$DEPLOY_TAG
 
+      - name: Smoke Test Researcher
+        if: steps.changes.outputs.researcher == 'true'
+        run: |
+          RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)')
+          curl --fail --silent --show-error "${RESEARCHER_URL}/apps/researcher_agent"
+
       - name: Deploy Shopper (ADK)
+        if: steps.changes.outputs.shopper == 'true'
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.shopper $STAGE/Dockerfile
@@ -95,7 +145,14 @@ jobs:
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false,SHOPPER_STATE_BUCKET=geminislackmulltiagentshop-shopper-state" \
             --tag=$DEPLOY_TAG
 
+      - name: Smoke Test Shopper
+        if: steps.changes.outputs.shopper == 'true'
+        run: |
+          SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)')
+          curl --fail --silent --show-error "${SHOPPER_URL}/apps/shopper_agent"
+
       - name: Deploy Visual Researcher (ADK)
+        if: steps.changes.outputs.visual == 'true'
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.visual-researcher $STAGE/Dockerfile
@@ -116,7 +173,14 @@ jobs:
             --set-env-vars="APIFY_PAT=${{ secrets.APIFY_PAT }},GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION,MOCK_MODE=false" \
             --tag=$DEPLOY_TAG
 
+      - name: Smoke Test Visual Researcher
+        if: steps.changes.outputs.visual == 'true'
+        run: |
+          VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)')
+          curl --fail --silent --show-error "${VISUAL_RESEARCHER_URL}/apps/visual_researcher_agent"
+
       - name: Deploy Judge (ADK)
+        if: steps.changes.outputs.judge == 'true'
         run: |
           STAGE=$(mktemp -d)
           cp Dockerfile.judge $STAGE/Dockerfile
@@ -137,7 +201,14 @@ jobs:
             --set-env-vars="GOOGLE_GENAI_USE_VERTEXAI=1,GOOGLE_CLOUD_PROJECT=$PROJECT,GOOGLE_CLOUD_LOCATION=$REGION" \
             --tag=$DEPLOY_TAG
 
+      - name: Smoke Test Judge
+        if: steps.changes.outputs.judge == 'true'
+        run: |
+          JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)')
+          curl --fail --silent --show-error "${JUDGE_URL}/apps/judge_agent"
+
       - name: Upsert Cloud Scheduler daily-shopper job
+        if: steps.changes.outputs.scheduler == 'true'
         run: |
           DISPATCHER_URL=$(gcloud run services describe dispatcher --region=$REGION --project=$PROJECT --format='value(status.url)')
           JOB_NAME="daily-amazon-shopper"

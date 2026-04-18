@@ -1,12 +1,9 @@
 fastapi
 uvicorn
-celery[redis]
-redis
 pydantic
 pydantic-settings
 python-dotenv
 httpx
-playwright
 google-genai
 google-adk
 python-multipart

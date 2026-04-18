@@ -30,6 +30,13 @@
                 "should_escape": false
             },
             {
+                "command": "/amazon-shopping",
+                "url": "https://dispatcher-n5nucwj4fa-uc.a.run.app/slack/events",
+                "description": "Alias for Amazon price tracking and shopping workflows",
+                "usage_hint": "[amazon URL or product name]",
+                "should_escape": false
+            },
+            {
                 "command": "/visual-research",
                 "url": "https://dispatcher-n5nucwj4fa-uc.a.run.app/slack/events",
                 "description": "Deep product analysis with specs, pricing, reviews, and Amazon links",

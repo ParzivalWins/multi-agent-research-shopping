@@ -1,6 +1,6 @@
 ```mermaid
 graph TD
-    User((Slack User)) -- "/research or /visual-research" --> Dispatcher[Cloud Run: Dispatcher]
+    User((Slack User)) -- "/research /amazon-shopping /visual-research" --> Dispatcher[Cloud Run: Dispatcher]
     
     subgraph "Research Tier (Discovery)"
         Dispatcher -- "1. Research Query" --> Researcher[ADK: Researcher]
@@ -16,7 +16,7 @@ graph TD
         Shopper -- "Persist State" --> GCS
     end
 
-    subgraph "Audit Tier (Review)"
+    subgraph "Audit Tier (Backend Review)"
         Dispatcher -- "3. Review Tracking" --> Judge[ADK: Judge]
         Judge -- "Evaluate Findings" --> GCS
     end
@@ -27,6 +27,6 @@ graph TD
     end
     
     Shopper -- "Price Alert" --> Dispatcher
-    Judge -- "Quality Report" --> Dispatcher
+    Judge -. "Backend quality pass" .-> Dispatcher
     Dispatcher -- "Slack Notification" --> User
 ```

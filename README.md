@@ -1,24 +1,26 @@
 # Multi-Agent Research & Shopping Ecosystem
 
-This repository contains an autonomous multi-agent system designed for product discovery, price monitoring, and deal detection, integrated with Slack as the primary interaction interface.
+This repository contains a Google ADK-based multi-agent system for product discovery, price monitoring, and deal detection, with Slack as the control plane and Google Cloud Run as the runtime.
 
 ## System Architecture
 
-The project consists of three specialized agents:
+The project consists of four specialized services:
 
-1.  **Dispatcher Agent**: A FastAPI gateway built with [Google Cloud Run](https://cloud.google.com/run). It receives webhooks from Slack, verifies requests, and orchestrates tasks for the researcher and shopper agents.
-2.  **Researcher Agent**: Built using the **Google ADK (Agent Development Kit)**. It utilizes Apify for web scraping and Gemini 1.5 Flash for deep product analysis and reputation tracking.
-3.  **Shopper Agent**: (In progress) Monitors prices across vendors and alerts users to deals.
+1.  **Dispatcher**: A FastAPI gateway on [Google Cloud Run](https://cloud.google.com/run). It is the Slack-facing surface, verifies Slack requests, handles Cloud Scheduler triggers, and orchestrates remote ADK agent calls.
+2.  **Researcher Agent**: A Google ADK service optimized for product research, retailer discovery, and reputation analysis.
+3.  **Shopper Agent**: A Google ADK service for Amazon price tracking, deal detection, and Slack alerts.
+4.  **Judge Agent**: A Google ADK backend service for response review and quality control before results are sent back to Slack.
 
 ## Model Strategy
 
 We use a tiered model approach to balance performance and cost:
 
-*   **Researcher Agent (`gemini-1.5-flash-001`)**: Optimized for high-throughput summarizing of broad web search results. Highly cost-efficient for initial product discovery.
-*   **Shopper Agent (`gemini-1.5-pro-001`)**: Leverages superior reasoning and extraction capabilities to ensure high reliability in price monitoring and GCS state management.
-*   **Visual Researcher (`gemini-1.5-pro-001`)**: Provides stable multi-modal support for product identification and visual reputation analysis.
+*   **Researcher Agent (`gemini-2.5-flash`)**: Grounding-first product discovery and synthesis.
+*   **Shopper Agent (`gemini-2.5-flash`)**: Tool-oriented price tracking with GCS-backed state.
+*   **Judge Agent (`gemini-2.5-flash`)**: Optional backend quality pass for Slack-bound responses.
+*   **Visual Researcher (`gemini-2.5-flash`)**: Screenshot-assisted research used selectively for higher-cost visual inspection workflows.
 
-This hybrid approach ensures that the "Deep Research" steps remain affordable while the "Action" steps (Shopping/Alerts) are as reliable as possible.
+This strategy keeps core `/research` and `/amazon-shopping` flows low-cost by preferring Google Search Grounding first and only using Apify where it materially improves price extraction or screenshot capture.
 
 ## Deployment & Infrastructure
 
@@ -28,15 +30,16 @@ The system is deployed on Google Cloud Platform (GCP) using an automated pipelin
 - **Workflow**: Defined in `.github/workflows/deploy.yml`.
 - **Trigger**: Automatic deployment occurs upon merging code into the `main` branch.
 - **Security**: The deployment uses **Workload Identity Federation (WIF)** for secure, keyless authentication between GitHub Actions and GCP.
-- **Flags**: All `gcloud run deploy` commands use `--clear-base-image` to ensure clean builds from custom Dockerfiles.
+- **Selectivity**: Deployments are path-aware so unchanged services do not redeploy unnecessarily.
+- **Smoke Tests**: Each service deploy includes a post-deploy reachability check before the workflow proceeds.
+- **Flags**: ADK services are launched with Cloud tracing enabled.
 
 ## Troubleshooting & Fail-safes
 
-### ULTIMATE MOCK_MODE
-To resolve 404/500 errors caused by temporary Vertex AI model access issues in the GCP project, we have implemented an **Ultimate Mock** strategy:
-- **Environment Variable**: `MOCK_MODE=true`
-- **Behavior**: When enabled, agents bypass the Google ADK base constructor and LLM initialization entirely. They return a static success message to the Dispatcher to verify connectivity and Slack-to-Cloud-Run reachability.
-- **Switching Back**: Set `MOCK_MODE=false` in `.github/workflows/deploy.yml` or the Cloud Run console once Vertex AI access is confirmed for the project.
+### Scheduler + Alerts
+- **Cloud Scheduler**: Triggers the dispatcher daily to run `check_prices()` across tracked products.
+- **Slack Alerts**: The dispatcher posts daily summaries and item-level price change notifications back into Slack channels.
+- **SCRAPE_FAILURE Escalation**: Failures can be routed to a configured backend Slack alert channel for operator visibility.
 
 ### Security & Authentication Setup
 We have migrated from static Service Account keys to Workload Identity Federation (WIF) to avoid the maintenance of long-lived secrets and to support secure deployments from forked repositories.

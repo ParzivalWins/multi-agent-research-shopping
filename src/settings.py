@@ -17,9 +17,4 @@ class Settings(BaseSettings):
     GOOGLE_CLOUD_PROJECT: str = Field("geminislackmulltiagentshop", validation_alias="GOOGLE_CLOUD_PROJECT")
     GEMINI_API_KEY: Optional[str] = Field(None, validation_alias="GEMINI_API_KEY")
     SHOPPER_STATE_BUCKET: str = Field("geminislackmulltiagentshop-shopper-state", validation_alias="SHOPPER_STATE_BUCKET")
-    
-    # Celery / Redis
-    # Cloud Run doesn't have localhost Redis. In production, provide REDIS_URL via env.
-    REDIS_URL: str = Field("redis://localhost:6379/0", validation_alias="REDIS_URL")
-
 settings = Settings()
