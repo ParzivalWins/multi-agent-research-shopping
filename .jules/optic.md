@@ -96,7 +96,7 @@ I implemented `ContextCacheConfig` in the Researcher app definition with a `min_
 
 # Optic Architectural Journal
 
-- **Date:** $(date +%Y-%m-%d)
+- **Date:** 2026-04-18
 - **Learnings:**
   - Implemented `ContextCacheConfig` for the `researcher_agent` to lower costs and reduce latency by reusing static instructions.
   - Lowered the Cloud Run `--memory` limit for Researcher and Shopper agents from `512Mi` to `256Mi` in `.github/workflows/deploy.yml` to prevent GCP resource over-provisioning and adhere to lightweight Python agent deployment guidelines.
@@ -131,3 +131,9 @@ Learning: The `visual-researcher` agent, despite using Playwright, can operate r
 Action:
 I reduced the `visual-researcher` memory allocation from `1Gi` to `256Mi` in `.github/workflows/deploy.yml`. I also removed `ContextCacheConfig` from `researcher_agent/agent.py` to simplify the agent lifecycle and maintain a leaner initialization state, prioritizing the `LabeledGemini` wrapper for precise cost tracking instead.
 
+
+## 2026-04-18 - [Optimization] Researcher Agent Auditing
+Learning: The researcher agent was allocating too much memory in Cloud Run (`512Mi` instead of `256Mi`), wasting GCP resources. Additionally, the Apify extraction loop was looking for item attributes at the top level instead of in the `organicResults` array, which resulted in `None` extractions and token wastage. Finally, the `LabeledGemini` model instantiation was using keyword arguments incorrectly.
+
+Action:
+I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.

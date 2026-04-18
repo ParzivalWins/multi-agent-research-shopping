@@ -40,7 +40,9 @@ def apify_product_search(query: str) -> str:
 
         results = []
         for item in client.dataset(run["defaultDatasetId"]).iterate_items():
-            results.append(f"Title: {item.get('title')}\nDescription: {item.get('description')}\nURL: {item.get('url')}")
+            organic_results = item.get('organicResults', [])
+            for result in organic_results:
+                results.append(f"Title: {result.get('title')}\nDescription: {result.get('description')}\nURL: {result.get('url')}")
 
         return "\n\n".join(results) if results else "No solid scraping results found."
 
@@ -56,7 +58,7 @@ class Researcher(BaseAgent):
 researcher_agent = Agent(
     name="researcher_agent",
     model=LabeledGemini(
-        model="gemini-1.5-flash",
+        "gemini-1.5-flash",
         labels={"agent": "researcher", "env": "prod"}
     ),
     instruction="""
