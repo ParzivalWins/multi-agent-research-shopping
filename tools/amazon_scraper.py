@@ -90,24 +90,13 @@ def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[f
     
     # 1. Direct key search
     for key in price_keys:
-        val = item.get(key)
-        if val is not None:
-            # Skip if the key itself suggests monthly (e.g., 'monthlyPrice')
-            if any(marker in key.lower() for marker in monthly_markers):
-                continue
-            try:
-                # Remove currency symbols, commas, and non-numeric chars (except decimal)
-                cleaned = re.sub(r"[^\d.]", "", str(val))
-                if cleaned:
-                    price = float(cleaned)
-                    # Global trap exclusion (exact match for identified monthlies)
-                    if price == 42.86:
-                        logger.warning(f"Detected known trap price 42.86 in key '{key}'. Skipping.")
-                        continue
-                    if is_reasonable(price):
-                        return price
-            except (ValueError, TypeError):
-                continue
+        try:
+            val = item.get(key)
+            if val is not None:
+                price = float(re.sub(r"[^\d.]", "", str(val)))
+                return price
+        except (ValueError, TypeError):
+            continue
 
     # 2. Nested 'offers' or 'pricing' search
     for container_key in ["offers", "pricing"]:
@@ -123,8 +112,7 @@ def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[f
                                 cleaned = re.sub(r"[^\d.]", "", str(val))
                                 if cleaned:
                                     price = float(cleaned)
-                                    if price != 42.86 and is_reasonable(price):
-                                        return price
+                                    return price
                             except (ValueError, TypeError):
                                 continue
 
@@ -136,8 +124,7 @@ def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[f
                 cleaned = re.sub(r"[^\d.]", "", str(val))
                 if cleaned:
                     price = float(cleaned)
-                    if price != 42.86 and is_reasonable(price):
-                        return price
+                    return price
             except (ValueError, TypeError):
                 continue
 
@@ -149,27 +136,49 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None, hint_price: Op
     """
     Standard entry point for Amazon price scraping.
     Waterfall: Grounding -> Apify E-commerce Scraper.
+    
+    This function enforces a Global Sanity Gate: No price is returned 
+    unless it passes validation against the hint_price.
     """
     canonical = _normalize_amazon_url(url)
     
+    def validate(p: float) -> bool:
+        if p <= 0: return False
+        
+        # 1. Category-based flooring (Earbuds/Phones shouldn't be $12.00)
+        url_lower = url.lower()
+        if any(kw in url_lower for kw in ["buds", "ear", "headphone", "phone"]):
+            if p < 20.0:
+                logger.warning(f"Rejecting category outlier: ${p:.2f} seems too low for audio/phone hardware.")
+                return False
+        
+        # 2. Hint-based sanity check
+        if hint_price is not None:
+            lower_bound = hint_price * 0.5
+            upper_bound = hint_price * 2.5 # Give some room for deals/markups
+            if not (lower_bound <= p <= upper_bound):
+                logger.error(f"VERIFICATION FAILURE: Price ${p:.2f} deviates too far from hint ${hint_price:.2f}. Rejecting.")
+                return False
+        
+        return True
+
     # Tier 1: Grounding
     if PRICE_BACKEND == "grounding":
         try:
-            price = get_price_via_grounding(canonical, hint_price=hint_price)
-            if price is not None:
-                return price
-            logger.info("Grounding did not return a price. Falling back to Apify.")
+            p = get_price_via_grounding(canonical, hint_price=hint_price)
+            if p is not None and validate(p):
+                return p
         except Exception as e:
-            logger.warning(f"Grounding failed in tool: {e}")
+            logger.warning(f"Grounding tier failed: {e}")
 
-    # Tier 2: Apify
+    # Tier 2: Apify Fallback
     start_apify = time.time()
     item = _run_apify_ecommerce(canonical, apify_token)
     logger.info(f"Apify ecommerce tier took {time.time() - start_apify:.2f}s")
     if item:
-        price = _extract_price(item, hint_price=hint_price)
-        if price is not None:
-            return price
+        p = _extract_price(item, hint_price=hint_price)
+        if p is not None and validate(p):
+            return p
             
     logger.error(f"SCRAPE_FAILURE: All backends failed for {url}. Returning None.")
     return None

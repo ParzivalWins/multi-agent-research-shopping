@@ -198,11 +198,12 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
                         logger.info(f"Researcher found Amazon URL: {url}")
                     
                     # Price hint extraction - support $549 or $549.99
-                    # We look for a number that follows a '$' or 'price' or 'at' context
-                    price_matches = re.findall(r'(?:\$|price|at|for)\s*\$?(\d[\d,]*\.?\d{0,2})', research_text, re.IGNORECASE)
+                    # We look for a number that follows context clues like '$', 'price', 'at', 'around', 'about'
+                    price_matches = re.findall(r'(?:\$|price|at|for|around|about|approximate?ly?)\s*\$?(\d[\d,]*\.?\d{0,2})', research_text, re.IGNORECASE)
                     if price_matches:
                         try:
-                            price_str = price_matches[0].replace(",", "")
+                            # Use the last match if multiple found, as it's often the 'current' one
+                            price_str = price_matches[-1].replace(",", "")
                             if price_str.strip():
                                 hint_price = float(price_str)
                                 logger.info(f"Researcher provided hint_price: ${hint_price}")

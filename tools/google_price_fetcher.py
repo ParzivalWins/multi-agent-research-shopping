@@ -23,48 +23,43 @@ _PRICE_RE = re.compile(r"\d[\d,]*\.\d{2}")
 _PRICE_LOOSE_RE = re.compile(r"\$?([\d,]+\.\d{2})")
 
 
-def _parse_price_from_text(text: str, is_metadata: bool = False) -> Optional[float]:
-    """Extract the current/final dollar-style price from model output.
-
-    Args:
-        text: The text to parse.
-        is_metadata: If True, this is from a search snippet/citation. 
-                     Tighter rules apply (requires $ sign) to avoid metadata noise.
+def _parse_price_from_text(text: str) -> Optional[float]:
+    """Extract the current/final purchase price from model response text.
+    
+    Strategy:
+      1. Anchored pattern: Look for a price immediately following context keywords.
+      2. Exclude results that check for installment plan keywords.
     """
-    # 1. Anchored patterns: price that immediately follows context keywords
+    if "PRICE_NOT_FOUND" in text:
+        return None
+
+    # Anchored patterns: price that immediately follows context keywords
     _CURRENT_PRICE_RE = re.compile(
-        r"(?:total(?:ly)?|final(?:ly)?|full|now|today|listed?\s+(?:at|for)|available\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
+        r"(?:total(?:ly)?|final(?:ly)?|full|now|today|listed?\s+(?:at|for)|available\s+(?:at|for))"
         r"[^\d$]*\$?([\d,]+\.?\d{0,2})",
         re.IGNORECASE,
     )
     m = _CURRENT_PRICE_RE.search(text)
     if m:
         matched_start = m.start(1)
-        prefix = text[max(0, matched_start-20):matched_start].lower()
-        if not any(x in prefix for x in ["/mo", "month", "installment"]):
+        prefix = text[max(0, matched_start-30):matched_start].lower()
+        if not any(x in prefix for x in ["/mo", "month", "installment", "pay"]):
             try:
                 price_str = m.group(1).replace(",", "")
-                # Handle cases like "$549" (no decimal)
-                price = float(price_str) if "." in price_str else float(price_str)
-                if price != 42.86:
+                price = float(price_str)
+                # Filter out generic 'hallucination' numbers that look like dates or small weights
+                if price > 2.0:
                     return price
             except ValueError:
                 pass
 
-    # 2. Fallback: Generic scan
-    # If this is metadata (snippet), we REQUIRE a $ sign to avoid weights/dates (e.g. 2.7 lbs)
-    if is_metadata:
-        _STRICT_PRICE_RE = re.compile(r"\$\s*([\d,]+\.\d{2})")
-        matches = _STRICT_PRICE_RE.findall(text)
-    else:
-        matches = _PRICE_RE.findall(text)
-
+    # Fallback to general price-like pattern only if it definitely looks like a price ($100.00)
+    matches = _PRICE_RE.findall(text)
     for match in matches:
         try:
             price = float(match.replace(",", ""))
-            if price == 42.86:
-                continue
-            return price
+            if price > 2.0:
+                return price
         except ValueError:
             continue
     return None
@@ -100,16 +95,16 @@ def get_price_via_grounding(url: str, hint_price: Optional[float] = None) -> Opt
         if asin:
             prompt = (
                 f"Search Google Shopping for Amazon ASIN {asin}{hint_str}. "
-                f"Tell me the current TOTAL purchase price of this product on Amazon.com in USD. "
-                f"IMPORTANT: Ignore monthly installment plans or financing options (e.g., $12.34/mo). "
-                f"Return ONLY the absolute total price for a one-time purchase. "
-                f"If you are unsure, return 'PRICE_NOT_FOUND'."
+                f"State the current TOTAL purchase price on Amazon in USD. "
+                f"MANDATORY: Ignore all monthly installment or financing quotes. "
+                f"State ONLY the full one-time purchase price. "
+                f"If price is not found, reply exactly with 'PRICE_NOT_FOUND'."
             )
         else:
             prompt = (
-                f"Search for the Amazon product at {url}{hint_str} and tell me its current price in USD. "
-                f"Ignore monthly payments; return the full one-time purchase price. "
-                f"If you cannot find the price, return 'PRICE_NOT_FOUND'."
+                f"Identify the current full purchase price for {url}{hint_str}. "
+                f"Exclude monthly pay options. State the total price in USD. "
+                f"If price is not found, reply exactly with 'PRICE_NOT_FOUND'."
             )
 
         start_time = time.time()
@@ -129,33 +124,6 @@ def get_price_via_grounding(url: str, hint_price: Optional[float] = None) -> Opt
         if price is not None:
             logger.info(f"Grounding extracted price ${price:.2f} from text for {url}")
             return price
-
-        # Secondary: scrape price from grounding search snippets when text is empty
-        try:
-            for cand in response.candidates:
-                gm = getattr(cand, "grounding_metadata", None)
-                if not gm:
-                    continue
-                for chunk in getattr(gm, "grounding_chunks", []) or []:
-                    snippet = ""
-                    web = getattr(chunk, "web", None)
-                    if web:
-                        snippet = getattr(web, "snippet", "") or ""
-                    # Metadata requires tighter rules (is_metadata=True)
-                    price = _parse_price_from_text(snippet, is_metadata=True)
-                    if price is not None:
-                        logger.info(f"Grounding extracted price ${price:.2f} from snippet for {url}")
-                        return price
-                # also try rendered search entry point text
-                sep = getattr(gm, "search_entry_point", None)
-                if sep:
-                    rendered = getattr(sep, "rendered_content", "") or ""
-                    price = _parse_price_from_text(rendered, is_metadata=True)
-                    if price is not None:
-                        logger.info(f"Grounding extracted price ${price:.2f} from search entry for {url}")
-                        return price
-        except Exception as meta_err:
-            logger.debug(f"Grounding metadata parse failed: {meta_err}")
 
         logger.warning(f"Grounding returned no parseable price for {url}. Raw: {raw_text!r}")
         return None
