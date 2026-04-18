@@ -34,34 +34,47 @@ def _normalize_amazon_url(url: str) -> str:
 
 
 def _run_apify_amazon(url: str, token: Optional[str] = None) -> dict:
-    """Run the apify/amazon-product-scraper actor (Amazon-specific, handles bot detection)."""
+    """Run Amazon-specific Apify actor, with generic actor as sub-fallback.
+    
+    Strategy:
+      1. apify/amazon-product-scraper (ASIN-based, handles bot-detection)
+      2. apify/e-commerce-scraping-tool (URL-based, for new/unlisted ASINs)
+    """
     token = token or os.environ.get("APIFY_API_TOKEN") or os.environ.get("APIFY_PAT")
     if not token:
         logger.error("APIFY_API_TOKEN/PAT not set")
         return {}
 
-    # Extract ASIN for the Amazon-specific actor
     asin_match = _ASIN_RE.search(url)
     asin = asin_match.group(1) if asin_match else None
 
     try:
         client = ApifyClient(token)
+
+        # Layer 1: Amazon-specific actor (best quality, ASIN-based)
         if asin:
             run_input = {"asinList": [asin], "maxItems": 1}
-            actor_id = "apify/amazon-product-scraper"
-        else:
-            # Fallback to generic e-commerce actor if no ASIN
-            run_input = {"detailsUrls": [{"url": url}], "maxProductResults": 1}
-            actor_id = "apify/e-commerce-scraping-tool"
-        
-        logger.info(f"Calling Apify {actor_id} with input: {run_input}")
-        run = client.actor(actor_id).call(run_input=run_input)
+            logger.info(f"Calling Apify amazon-product-scraper for ASIN {asin}")
+            run = client.actor("apify/amazon-product-scraper").call(run_input=run_input)
+            results = list(client.dataset(run["defaultDatasetId"]).iterate_items())
+            if results:
+                logger.info(f"Apify amazon-product-scraper returned keys: {list(results[0].keys())}")
+                return results[0]
+            else:
+                logger.warning(f"Apify amazon-product-scraper returned empty for ASIN {asin}. Falling back to generic actor.")
+
+        # Layer 2: Generic e-commerce actor (URL-based, catches new/unlisted ASINs)
+        run_input = {"detailsUrls": [{"url": url}], "maxProductResults": 1}
+        logger.info(f"Calling Apify e-commerce-scraping-tool for {url}")
+        run = client.actor("apify/e-commerce-scraping-tool").call(run_input=run_input)
         results = list(client.dataset(run["defaultDatasetId"]).iterate_items())
         if results:
-            logger.info(f"Apify returned keys: {list(results[0].keys())}")
-        return results[0] if results else {}
+            logger.info(f"Apify e-commerce-scraping-tool returned keys: {list(results[0].keys())}")
+            return results[0]
+        return {}
+
     except Exception as e:
-        logger.error(f"Apify amazon scraper failed: {e}")
+        logger.error(f"Apify scraping failed: {e}")
         return {}
 
 
