@@ -91,20 +91,20 @@ def get_price_via_grounding(url: str, hint_price: Optional[float] = None) -> Opt
 
         # Use a conversational prompt — "reply with only X" causes empty responses
         # when the model cites grounding results inline instead of quoting prices.
-        hint_str = f" (expected around ${hint_price:.2f})" if hint_price else ""
+        hint_str = f" The price is expected to be around ${hint_price:.2f}" if hint_price else ""
         if asin:
             prompt = (
-                f"Search Google Shopping for Amazon ASIN {asin}{hint_str}. "
-                f"State the current TOTAL purchase price on Amazon in USD. "
+                f"Search Google Shopping for Amazon ASIN {asin}.{hint_str} "
+                f"State the current TOTAL purchase price on Amazon as a dollar amount (e.g. $499.99). "
                 f"MANDATORY: Ignore all monthly installment or financing quotes. "
-                f"State ONLY the full one-time purchase price. "
-                f"If price is not found, reply exactly with 'PRICE_NOT_FOUND'."
+                f"State ONLY the full one-time purchase price as a single dollar amount. "
+                f"If you cannot find the price, reply exactly with: PRICE_NOT_FOUND"
             )
         else:
             prompt = (
-                f"Identify the current full purchase price for {url}{hint_str}. "
-                f"Exclude monthly pay options. State the total price in USD. "
-                f"If price is not found, reply exactly with 'PRICE_NOT_FOUND'."
+                f"Find the current full purchase price for the product at {url}.{hint_str} "
+                f"Format it as a dollar amount (e.g. $499.99). Exclude monthly payment options. "
+                f"If you cannot find the price, reply exactly with: PRICE_NOT_FOUND"
             )
 
         start_time = time.time()

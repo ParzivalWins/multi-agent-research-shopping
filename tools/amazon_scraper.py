@@ -128,7 +128,24 @@ def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[f
             except (ValueError, TypeError):
                 continue
 
-    logger.debug(f"Price extraction failed. Available keys: {list(item.keys())}")
+    # 4. Wide sweep: any key containing the word 'price'
+    for key, val in item.items():
+        if "price" in key.lower() and val:
+            # Skip keys that hint at monthly/installment plans
+            if any(m in key.lower() for m in ["monthly", "installment", "financing"]):
+                continue
+            try:
+                cleaned = re.sub(r"[^\d.]", "", str(val))
+                if cleaned:
+                    price = float(cleaned)
+                    if price > 0:
+                        logger.info(f"Wide-sweep found price ${price:.2f} in key '{key}'")
+                        return price
+            except (ValueError, TypeError):
+                continue
+
+    logger.warning(f"Price extraction failed. Available keys: {list(item.keys())}")
+    logger.warning(f"Apify price-related keys: { {k: v for k, v in item.items() if any(x in k.lower() for x in ['price', 'cost', 'amount', 'value', 'offer'])} }")
     return None
 
 
