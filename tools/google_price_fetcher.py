@@ -23,41 +23,45 @@ _PRICE_RE = re.compile(r"\d[\d,]*\.\d{2}")
 _PRICE_LOOSE_RE = re.compile(r"\$?([\d,]+\.\d{2})")
 
 
-def _parse_price_from_text(text: str) -> Optional[float]:
+def _parse_price_from_text(text: str, is_metadata: bool = False) -> Optional[float]:
     """Extract the current/final dollar-style price from model output.
 
-    Strategy:
-      1. Search for a price that follows a 'current / now / today / is' keyword
-         to avoid grabbing historical "was $X" prices when the model cites
-         multiple numbers.
-      2. Fall back to the first price-like pattern in the text.
+    Args:
+        text: The text to parse.
+        is_metadata: If True, this is from a search snippet/citation. 
+                     Tighter rules apply (requires $ sign) to avoid metadata noise.
     """
-    # Anchored patterns: price that immediately follows context keywords
-    # Favor 'total', 'final', or 'full' over generic 'is'
+    # 1. Anchored patterns: price that immediately follows context keywords
     _CURRENT_PRICE_RE = re.compile(
-        r"(?:total(?:ly)?|final(?:ly)?|full|now|today|listed?\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
-        r"[^\d$]*\$?([\d,]+\.\d{2})",
+        r"(?:total(?:ly)?|final(?:ly)?|full|now|today|listed?\s+(?:at|for)|available\s+(?:at|for)|sell(?:ing)?\s+(?:at|for))"
+        r"[^\d$]*\$?([\d,]+\.?\d{0,2})",
         re.IGNORECASE,
     )
     m = _CURRENT_PRICE_RE.search(text)
     if m:
-        # Sanity check: ensure the matched price isn't preceded by 'month' or '/mo' in a small window
         matched_start = m.start(1)
         prefix = text[max(0, matched_start-20):matched_start].lower()
         if not any(x in prefix for x in ["/mo", "month", "installment"]):
             try:
-                price = float(m.group(1).replace(",", ""))
-                if price != 42.86: # Specific trap exclusion
+                price_str = m.group(1).replace(",", "")
+                # Handle cases like "$549" (no decimal)
+                price = float(price_str) if "." in price_str else float(price_str)
+                if price != 42.86:
                     return price
             except ValueError:
                 pass
 
-    # Fallback: first price pattern anywhere in the text
-    matches = _PRICE_RE.findall(text)
+    # 2. Fallback: Generic scan
+    # If this is metadata (snippet), we REQUIRE a $ sign to avoid weights/dates (e.g. 2.7 lbs)
+    if is_metadata:
+        _STRICT_PRICE_RE = re.compile(r"\$\s*([\d,]+\.\d{2})")
+        matches = _STRICT_PRICE_RE.findall(text)
+    else:
+        matches = _PRICE_RE.findall(text)
+
     for match in matches:
         try:
             price = float(match.replace(",", ""))
-            # Global trap exclusion - must apply to fallback too!
             if price == 42.86:
                 continue
             return price
@@ -66,7 +70,7 @@ def _parse_price_from_text(text: str) -> Optional[float]:
     return None
 
 
-def get_price_via_grounding(url: str) -> Optional[float]:
+def get_price_via_grounding(url: str, hint_price: Optional[float] = None) -> Optional[float]:
     """
     Use Gemini 2.5 Flash + Google Search Grounding to fetch the current
     price of an Amazon product.
@@ -92,17 +96,20 @@ def get_price_via_grounding(url: str) -> Optional[float]:
 
         # Use a conversational prompt — "reply with only X" causes empty responses
         # when the model cites grounding results inline instead of quoting prices.
+        hint_str = f" (expected around ${hint_price:.2f})" if hint_price else ""
         if asin:
             prompt = (
-                f"Search Google Shopping for Amazon ASIN {asin}. "
+                f"Search Google Shopping for Amazon ASIN {asin}{hint_str}. "
                 f"Tell me the current TOTAL purchase price of this product on Amazon.com in USD. "
-                f"IMPORTANT: Ignore monthly installment plans or financing options (e.g., $42.86/mo). "
-                f"Return ONLY the absolute total price for a one-time purchase."
+                f"IMPORTANT: Ignore monthly installment plans or financing options (e.g., $12.34/mo). "
+                f"Return ONLY the absolute total price for a one-time purchase. "
+                f"If you are unsure, return 'PRICE_NOT_FOUND'."
             )
         else:
             prompt = (
-                f"Search for the Amazon product at {url} and tell me its current price in USD. "
-                f"Ignore monthly payments; return the full one-time purchase price."
+                f"Search for the Amazon product at {url}{hint_str} and tell me its current price in USD. "
+                f"Ignore monthly payments; return the full one-time purchase price. "
+                f"If you cannot find the price, return 'PRICE_NOT_FOUND'."
             )
 
         start_time = time.time()
@@ -134,7 +141,8 @@ def get_price_via_grounding(url: str) -> Optional[float]:
                     web = getattr(chunk, "web", None)
                     if web:
                         snippet = getattr(web, "snippet", "") or ""
-                    price = _parse_price_from_text(snippet)
+                    # Metadata requires tighter rules (is_metadata=True)
+                    price = _parse_price_from_text(snippet, is_metadata=True)
                     if price is not None:
                         logger.info(f"Grounding extracted price ${price:.2f} from snippet for {url}")
                         return price
@@ -142,7 +150,7 @@ def get_price_via_grounding(url: str) -> Optional[float]:
                 sep = getattr(gm, "search_entry_point", None)
                 if sep:
                     rendered = getattr(sep, "rendered_content", "") or ""
-                    price = _parse_price_from_text(rendered)
+                    price = _parse_price_from_text(rendered, is_metadata=True)
                     if price is not None:
                         logger.info(f"Grounding extracted price ${price:.2f} from search entry for {url}")
                         return price

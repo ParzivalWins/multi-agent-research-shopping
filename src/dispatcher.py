@@ -179,21 +179,32 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
         if raw.lower().startswith("http"):
             url = raw
         else:
-            # Research-assisted path: ask researcher to find the Amazon URL
+            # Research-assisted path: ask researcher to find the Amazon URL and current price
             logger.info(f"Product name detected, consulting researcher for: {raw}")
             url = None
+            hint_price = None
             try:
-                async with httpx.AsyncClient(timeout=60.0) as research_client:
+                async with httpx.AsyncClient(timeout=120.0) as research_client:
                     research_events = await _adk_run(
                         research_client, RESEARCHER_URL, "researcher_agent", "slack-user",
-                        f"Find the Amazon product URL for: {raw}. Return just the URL."
+                        f"Find the Amazon product URL and current price for: {raw}. Return the URL first then the price if found."
                     )
                     research_text = _extract_text(research_events)
                     import re
+                    # URL extraction
                     amazon_urls = re.findall(r'https?://(?:www\.)?amazon\.com/[^\s>"\']+', research_text)
                     if amazon_urls:
                         url = amazon_urls[0].rstrip(".,;)")
                         logger.info(f"Researcher found Amazon URL: {url}")
+                    
+                    # Price hint extraction
+                    price_matches = re.findall(r'\$?(\d[\d,]*\.\d{2})', research_text)
+                    if price_matches:
+                        try:
+                            hint_price = float(price_matches[0].replace(",", ""))
+                            logger.info(f"Researcher provided hint_price: ${hint_price}")
+                        except ValueError:
+                            pass
             except Exception as re_err:
                 logger.error(f"Researcher lookup failed: {re_err}")
 
@@ -209,6 +220,9 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
         # Fetch research context if it exists
         research_context = _get_latest_research(raw)
         shopper_prompt = f"Start tracking {url} for channel {channel_id}"
+        if hint_price:
+            shopper_prompt += f" with hint_price: {hint_price}"
+        
         if research_context:
             shopper_prompt = f"Using this research context:\n{research_context}\n\n{shopper_prompt}"
 

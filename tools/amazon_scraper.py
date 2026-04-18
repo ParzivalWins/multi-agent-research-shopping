@@ -57,13 +57,26 @@ def _run_apify_ecommerce(url: str, token: Optional[str] = None) -> dict:
         return {}
 
 
-def _extract_price(item: dict) -> Optional[float]:
+def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[float]:
     """Robust numeric price extraction from diverse scraping outputs.
     
-    Includes filters to avoid 'trap' values like monthly installment payments.
+    Includes filters to avoid 'trap' values like monthly installment payments
+    and performs a sanity check against hint_price if provided.
     """
     if not item:
         return None
+
+    def is_reasonable(p: float) -> bool:
+        if hint_price is None:
+            return True
+        # Reject if price deviates by more than 50% from the hint
+        # This catches $27.00 for a $500 Mac Mini.
+        lower_bound = hint_price * 0.5
+        upper_bound = hint_price * 2.0
+        if not (lower_bound <= p <= upper_bound):
+            logger.warning(f"Rejecting unreasonable price ${p:.2f} (Hint: ${hint_price:.2f})")
+            return False
+        return True
 
     # Check for monthly payment markers in the overall item data
     item_str = str(item).lower()
@@ -91,7 +104,8 @@ def _extract_price(item: dict) -> Optional[float]:
                     if price == 42.86:
                         logger.warning(f"Detected known trap price 42.86 in key '{key}'. Skipping.")
                         continue
-                    return price
+                    if is_reasonable(price):
+                        return price
             except (ValueError, TypeError):
                 continue
 
@@ -109,7 +123,7 @@ def _extract_price(item: dict) -> Optional[float]:
                                 cleaned = re.sub(r"[^\d.]", "", str(val))
                                 if cleaned:
                                     price = float(cleaned)
-                                    if price != 42.86:
+                                    if price != 42.86 and is_reasonable(price):
                                         return price
                             except (ValueError, TypeError):
                                 continue
@@ -122,7 +136,7 @@ def _extract_price(item: dict) -> Optional[float]:
                 cleaned = re.sub(r"[^\d.]", "", str(val))
                 if cleaned:
                     price = float(cleaned)
-                    if price != 42.86:
+                    if price != 42.86 and is_reasonable(price):
                         return price
             except (ValueError, TypeError):
                 continue
@@ -131,7 +145,7 @@ def _extract_price(item: dict) -> Optional[float]:
     return None
 
 
-def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[float]:
+def get_amazon_price(url: str, apify_token: Optional[str] = None, hint_price: Optional[float] = None) -> Optional[float]:
     """
     Standard entry point for Amazon price scraping.
     Waterfall: Grounding -> Apify E-commerce Scraper.
@@ -141,7 +155,7 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[fl
     # Tier 1: Grounding
     if PRICE_BACKEND == "grounding":
         try:
-            price = get_price_via_grounding(canonical)
+            price = get_price_via_grounding(canonical, hint_price=hint_price)
             if price is not None:
                 return price
             logger.info("Grounding did not return a price. Falling back to Apify.")
@@ -153,7 +167,7 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None) -> Optional[fl
     item = _run_apify_ecommerce(canonical, apify_token)
     logger.info(f"Apify ecommerce tier took {time.time() - start_apify:.2f}s")
     if item:
-        price = _extract_price(item)
+        price = _extract_price(item, hint_price=hint_price)
         if price is not None:
             return price
             

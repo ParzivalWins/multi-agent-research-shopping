@@ -50,10 +50,12 @@ def _write_state(state: Dict[str, Any]) -> bool:
         return False
 
 
-def start_tracking(url: str, channel: str) -> str:
-    """Initiates price tracking for an Amazon product URL. Call when a user asks to track a product."""
-    logger.info(f"Starting tracking for: {url} in {channel}")
-    price = get_amazon_price(url)
+def start_tracking(url: str, channel: str, hint_price: Optional[float] = None) -> str:
+    """Initiates price tracking for an Amazon product URL. Call when a user asks to track a product. 
+    If a hint_price is provided, it will be used to validate the accuracy of the scraped price.
+    """
+    logger.info(f"Starting tracking for: {url} in {channel} (Hint: {hint_price})")
+    price = get_amazon_price(url, hint_price=hint_price)
     if price is None:
         return f"Failed to retrieve the initial price for {url}. Please ensure it's a valid Amazon product URL."
     state = _read_state()
@@ -159,6 +161,8 @@ else:
         instruction=(
             "You are a Shopper Agent. Monitor prices and detect deals. "
             "Use your tools to start tracking, stop tracking, or check prices. "
+            "When starting tracking, if the prompt includes a 'hint_price', pass it exactly as-is to the start_tracking tool. "
+            "This hint helps avoid 'outlier prices' caused by shipping weights or dates in metadata. "
             "Return the raw string output of your tools without additional markdown or fluff."
         ),
         tools=[start_tracking, stop_tracking, check_prices],
