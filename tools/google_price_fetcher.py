@@ -54,11 +54,15 @@ def _parse_price_from_text(text: str) -> Optional[float]:
 
     # Fallback: first price pattern anywhere in the text
     matches = _PRICE_RE.findall(text)
-    if matches:
+    for match in matches:
         try:
-            return float(matches[0].replace(",", ""))
+            price = float(match.replace(",", ""))
+            # Global trap exclusion - must apply to fallback too!
+            if price == 42.86:
+                continue
+            return price
         except ValueError:
-            pass
+            continue
     return None
 
 
@@ -103,7 +107,7 @@ def get_price_via_grounding(url: str) -> Optional[float]:
 
         start_time = time.time()
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-1.5-flash",
             contents=prompt,
             config=types.GenerateContentConfig(
                 tools=[{"google_search": {}}],
