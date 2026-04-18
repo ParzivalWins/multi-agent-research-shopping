@@ -197,12 +197,15 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
                         url = amazon_urls[0].rstrip(".,;)")
                         logger.info(f"Researcher found Amazon URL: {url}")
                     
-                    # Price hint extraction
-                    price_matches = re.findall(r'\$?(\d[\d,]*\.\d{2})', research_text)
+                    # Price hint extraction - support $549 or $549.99
+                    # We look for a number that follows a '$' or 'price' or 'at' context
+                    price_matches = re.findall(r'(?:\$|price|at|for)\s*\$?(\d[\d,]*\.?\d{0,2})', research_text, re.IGNORECASE)
                     if price_matches:
                         try:
-                            hint_price = float(price_matches[0].replace(",", ""))
-                            logger.info(f"Researcher provided hint_price: ${hint_price}")
+                            price_str = price_matches[0].replace(",", "")
+                            if price_str.strip():
+                                hint_price = float(price_str)
+                                logger.info(f"Researcher provided hint_price: ${hint_price}")
                         except ValueError:
                             pass
             except Exception as re_err:
