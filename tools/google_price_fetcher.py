@@ -85,27 +85,25 @@ def get_price_via_grounding(url: str, hint_price: Optional[float] = None) -> Opt
             location=os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"),
         )
 
-        # Extract ASIN for a more targeted search query
-        asin_match = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", url)
-        asin = asin_match.group(1) if asin_match else None
-
-        # Use a conversational prompt — "reply with only X" causes empty responses
-        # when the model cites grounding results inline instead of quoting prices.
-        hint_str = f" The price is expected to be around ${hint_price:.2f}" if hint_price else ""
-        if asin:
-            prompt = (
-                f"Search Google Shopping for Amazon ASIN {asin}.{hint_str} "
-                f"State the current TOTAL purchase price on Amazon as a dollar amount (e.g. $499.99). "
-                f"MANDATORY: Ignore all monthly installment or financing quotes. "
-                f"State ONLY the full one-time purchase price as a single dollar amount. "
-                f"If you cannot find the price, reply exactly with: PRICE_NOT_FOUND"
-            )
+        # Extract Human-Readable Slug and ASIN for a more targeted semantic search
+        # E.g. https://www.amazon.com/DJI-Lightweight-Foldable-ActiveTrack... -> "DJI Lightweight Foldable ActiveTrack..."
+        slug_match = re.search(r"amazon\.com/([^/]+)/(?:dp|gp/product)/([A-Z0-9]{10})", url)
+        if slug_match:
+            slug = slug_match.group(1).replace("-", " ")
         else:
-            prompt = (
-                f"Find the current full purchase price for the product at {url}.{hint_str} "
-                f"Format it as a dollar amount (e.g. $499.99). Exclude monthly payment options. "
-                f"If you cannot find the price, reply exactly with: PRICE_NOT_FOUND"
-            )
+            # Fallback if URL structure doesn't have the SEO slug
+            asin_match = re.search(r"/(?:dp|gp/product)/([A-Z0-9]{10})", url)
+            asin = asin_match.group(1) if asin_match else "unknown"
+            slug = f"Amazon product with ASIN {asin}"
+
+        hint_str = f" The price is expected to be around ${hint_price:.2f}" if hint_price else ""
+        
+        prompt = (
+            f"Use Google Search to find the current Amazon.com price for {slug}.{hint_str} "
+            f"State the current TOTAL purchase price on Amazon as a dollar amount (e.g. $499.99). "
+            f"MANDATORY: Ignore all monthly installment or financing quotes. "
+            f"If you cannot find the exact price but find a close price, output that."
+        )
 
         start_time = time.time()
         response = client.models.generate_content(
