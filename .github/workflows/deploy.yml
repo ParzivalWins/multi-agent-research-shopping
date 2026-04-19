@@ -120,7 +120,11 @@ jobs:
         if: steps.changes.outputs.researcher == 'true'
         run: |
           RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)')
-          curl --fail --silent --show-error "${RESEARCHER_URL}/apps/researcher_agent"
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "${RESEARCHER_URL}/apps/researcher_agent/users/smoke-test/sessions"
 
       - name: Deploy Shopper (ADK)
         if: steps.changes.outputs.shopper == 'true'
@@ -149,7 +153,11 @@ jobs:
         if: steps.changes.outputs.shopper == 'true'
         run: |
           SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)')
-          curl --fail --silent --show-error "${SHOPPER_URL}/apps/shopper_agent"
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "${SHOPPER_URL}/apps/shopper_agent/users/smoke-test/sessions"
 
       - name: Deploy Visual Researcher (ADK)
         if: steps.changes.outputs.visual == 'true'
@@ -177,7 +185,11 @@ jobs:
         if: steps.changes.outputs.visual == 'true'
         run: |
           VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)')
-          curl --fail --silent --show-error "${VISUAL_RESEARCHER_URL}/apps/visual_researcher_agent"
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "${VISUAL_RESEARCHER_URL}/apps/visual_researcher_agent/users/smoke-test/sessions"
 
       - name: Deploy Judge (ADK)
         if: steps.changes.outputs.judge == 'true'
@@ -205,7 +217,11 @@ jobs:
         if: steps.changes.outputs.judge == 'true'
         run: |
           JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)')
-          curl --fail --silent --show-error "${JUDGE_URL}/apps/judge_agent"
+          curl --fail --silent --show-error \
+            -X POST \
+            -H "Content-Type: application/json" \
+            -d '{}' \
+            "${JUDGE_URL}/apps/judge_agent/users/smoke-test/sessions"
 
       - name: Upsert Cloud Scheduler daily-shopper job
         if: steps.changes.outputs.scheduler == 'true'

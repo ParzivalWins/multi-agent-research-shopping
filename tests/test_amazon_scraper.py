@@ -52,6 +52,17 @@ class TestAmazonScraper(unittest.TestCase):
 
     @patch("tools.amazon_scraper.PRICE_BACKEND", "grounding")
     @patch("tools.amazon_scraper.get_price_via_grounding")
+    def test_grounding_preserves_slugged_url(self, mock_grounding):
+        mock_grounding.return_value = 259.00
+
+        url = "https://www.amazon.com/DJI-Lightweight-Foldable-ActiveTrack-Omnidirectional/dp/B0FJ1S18HF"
+        price = get_amazon_price(url)
+
+        self.assertEqual(price, 259.00)
+        mock_grounding.assert_called_once_with(url, hint_price=None)
+
+    @patch("tools.amazon_scraper.PRICE_BACKEND", "grounding")
+    @patch("tools.amazon_scraper.get_price_via_grounding")
     @patch("tools.amazon_scraper.ApifyClient")
     def test_grounding_fallback_to_apify(self, mock_client_cls, mock_grounding):
         mock_grounding.return_value = None
@@ -66,6 +77,26 @@ class TestAmazonScraper(unittest.TestCase):
         
         price = get_amazon_price("https://www.amazon.com/dp/B0FQFHVZYL", "fake_token")
         self.assertEqual(price, 699.99)
+
+    @patch("tools.amazon_scraper.PRICE_BACKEND", "grounding")
+    @patch("tools.amazon_scraper.get_price_via_grounding")
+    @patch("tools.amazon_scraper.ApifyClient")
+    def test_grounding_fallback_survives_missing_amazon_actor(self, mock_client_cls, mock_grounding):
+        mock_grounding.return_value = None
+
+        mock_client = mock_client_cls.return_value
+        mock_client.actor.side_effect = [
+            MagicMock(call=MagicMock(side_effect=Exception("Actor with this name was not found"))),
+            MagicMock(call=MagicMock(return_value={"defaultDatasetId": "ds_generic"})),
+        ]
+
+        mock_dataset = MagicMock()
+        mock_dataset.iterate_items.return_value = [{"price": 549.99}]
+        mock_client.dataset.return_value = mock_dataset
+
+        price = get_amazon_price("https://www.amazon.com/dp/B0FQFHVZYL", "fake_token")
+
+        self.assertEqual(price, 549.99)
 
     @patch("tools.amazon_scraper.PRICE_BACKEND", "apify")
     @patch("tools.amazon_scraper.ApifyClient")

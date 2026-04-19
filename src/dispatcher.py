@@ -255,6 +255,7 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
     try:
         # Clean up the URL format from Slack (sometimes it sends `<http://...|...>` or `<http://...>`)
         raw = command_text.strip()
+        hint_price = None
         if raw.startswith("<") and raw.endswith(">"):
             raw = raw[1:-1].split("|")[0]
 
@@ -266,7 +267,6 @@ async def process_shopper_tracking(command_text: str, channel_id: str, response_
             # Research-assisted path: ask researcher to find the Amazon URL and current price
             logger.info(f"Product name detected, consulting researcher for: {raw}")
             url = None
-            hint_price = None
             try:
                 async with httpx.AsyncClient(timeout=120.0) as research_client:
                     research_events = await _adk_run(

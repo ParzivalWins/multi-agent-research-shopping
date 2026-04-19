@@ -2,8 +2,9 @@ import pytest
 import time
 import hmac
 import hashlib
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, AsyncMock
 from fastapi.testclient import TestClient
+import src.dispatcher as dispatcher
 from src.dispatcher import app
 
 client = TestClient(app)
@@ -110,3 +111,21 @@ def test_slack_signature_verification_success():
         },
     )
     assert response.status_code == 200
+
+
+@pytest.mark.asyncio
+@patch("src.dispatcher.httpx.AsyncClient.post", new_callable=AsyncMock)
+@patch("src.dispatcher._adk_run", new_callable=AsyncMock)
+async def test_process_shopper_tracking_direct_url_without_hint(mock_adk_run, mock_post):
+    mock_adk_run.return_value = [{"content": {"parts": [{"text": "Now tracking https://amazon.com/item. Current price: $19.99."}]}}]
+
+    await dispatcher.process_shopper_tracking(
+        "https://amazon.com/item",
+        "C123",
+        "https://hooks.slack.com/response",
+    )
+
+    mock_adk_run.assert_awaited_once()
+    shopper_prompt = mock_adk_run.await_args.args[4]
+    assert shopper_prompt == "Start tracking https://amazon.com/item for channel C123"
+    mock_post.assert_awaited()

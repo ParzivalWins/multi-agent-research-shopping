@@ -50,9 +50,13 @@ def _run_apify_amazon(url: str, token: Optional[str] = None) -> dict:
 
     try:
         client = ApifyClient(token)
+    except Exception as e:
+        logger.error(f"Apify client init failed: {e}")
+        return {}
 
-        # Layer 1: Amazon-specific actor (best quality, ASIN-based)
-        if asin:
+    # Layer 1: Amazon-specific actor (best quality, ASIN-based)
+    if asin:
+        try:
             run_input = {"asinList": [asin], "maxItems": 1}
             logger.info(f"Calling Apify amazon-product-scraper for ASIN {asin}")
             run = client.actor("apify/amazon-product-scraper").call(run_input=run_input)
@@ -60,10 +64,12 @@ def _run_apify_amazon(url: str, token: Optional[str] = None) -> dict:
             if results:
                 logger.info(f"Apify amazon-product-scraper returned keys: {list(results[0].keys())}")
                 return results[0]
-            else:
-                logger.warning(f"Apify amazon-product-scraper returned empty for ASIN {asin}. Falling back to generic actor.")
+            logger.warning(f"Apify amazon-product-scraper returned empty for ASIN {asin}. Falling back to generic actor.")
+        except Exception as e:
+            logger.warning(f"Apify amazon-product-scraper failed for ASIN {asin}: {e}. Falling back to generic actor.")
 
-        # Layer 2: Generic e-commerce actor (URL-based, catches new/unlisted ASINs)
+    # Layer 2: Generic e-commerce actor (URL-based, catches new/unlisted ASINs)
+    try:
         run_input = {"detailsUrls": [{"url": url}], "maxProductResults": 1}
         logger.info(f"Calling Apify e-commerce-scraping-tool for {url}")
         run = client.actor("apify/e-commerce-scraping-tool").call(run_input=run_input)
@@ -71,11 +77,10 @@ def _run_apify_amazon(url: str, token: Optional[str] = None) -> dict:
         if results:
             logger.info(f"Apify e-commerce-scraping-tool returned keys: {list(results[0].keys())}")
             return results[0]
-        return {}
-
     except Exception as e:
-        logger.error(f"Apify scraping failed: {e}")
-        return {}
+        logger.error(f"Apify e-commerce-scraping-tool failed for {url}: {e}")
+
+    return {}
 
 
 def _extract_price(item: dict, hint_price: Optional[float] = None) -> Optional[float]:
@@ -210,7 +215,10 @@ def get_amazon_price(url: str, apify_token: Optional[str] = None, hint_price: Op
     # Tier 1: Grounding
     if PRICE_BACKEND == "grounding":
         try:
-            p = get_price_via_grounding(canonical, hint_price=hint_price)
+            # Preserve the original Amazon slug for grounding when available.
+            # Canonical /dp/ URLs are still used for scraper fallbacks.
+            grounding_url = url if "/dp/" in url and canonical != url else canonical
+            p = get_price_via_grounding(grounding_url, hint_price=hint_price)
             if p is not None and validate(p):
                 return p
         except Exception as e:
