@@ -149,3 +149,9 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-04-19 - [Optimization] Restored ContextCacheConfig for Researcher Agent
+Learning: The researcher agent was missing the `ContextCacheConfig` definition in its `App` initialization, missing an opportunity to save on token input costs for its relatively large, static instruction prompt. In addition, the `LabeledGemini` model invocation was incorrectly using `model="gemini-2.5-flash"` which was both incorrect kwarg usage and pointing to a nonexistent model.
+
+Action:
+I added the `ContextCacheConfig` with a 2048 min_tokens and 30-minute TTL back to the `researcher_agent/agent.py` app initialization. I also fixed the `LabeledGemini` invocation to use `"gemini-1.5-flash"` as a positional argument.
