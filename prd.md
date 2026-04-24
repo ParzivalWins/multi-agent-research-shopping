@@ -41,7 +41,7 @@ The architecture now includes **Jules** for continuous code improvement and **Gi
 * [ ] **FastAPI Wrapper:** Write the `dispatcher.py` to handle Slack's challenge/response and Slash commands.
 * [ ] **ADK Agent:** Define the canonical research service in `researcher_agent/agent.py`.
 * [ ] **Tooling:** Implement search and shopping helpers in shared `tools/` modules, with Grounding first and Apify as selective fallback.
-* [ ] **Context Caching:** Add `ContextCacheConfig` to the Researcher to minimize Flash token costs.
+* [x] **Context Caching:** Add `ContextCacheConfig` to the Researcher to minimize Flash token costs.
 
 ### **Phase 4: CI/CD & Operations**
 * [ ] **GitHub Action:** Configure `deploy.yml` to deploy to Cloud Run on every push to `main`.
