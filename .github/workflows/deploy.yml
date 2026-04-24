@@ -68,10 +68,10 @@ jobs:
       - name: Deploy Dispatcher (FastAPI)
         if: steps.changes.outputs.dispatcher == 'true'
         run: |
-          SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://shopper-n5nucwj4fa-uc.a.run.app")
-          RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://researcher-n5nucwj4fa-uc.a.run.app")
-          VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://visual-researcher-n5nucwj4fa-uc.a.run.app")
-          JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://judge-n5nucwj4fa-uc.a.run.app")
+          SHOPPER_URL=$(gcloud run services describe shopper --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://shopper-372758856412.us-central1.run.app")
+          RESEARCHER_URL=$(gcloud run services describe researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://researcher-372758856412.us-central1.run.app")
+          VISUAL_RESEARCHER_URL=$(gcloud run services describe visual-researcher --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://visual-researcher-372758856412.us-central1.run.app")
+          JUDGE_URL=$(gcloud run services describe judge --region=$REGION --project=$PROJECT --format='value(status.url)' 2>/dev/null || echo "https://judge-372758856412.us-central1.run.app")
           DEPLOY_TAG="v$(date +%Y%m%d%H%M)-$(git rev-parse --short HEAD)"
           gcloud run deploy dispatcher \
             --source . \
