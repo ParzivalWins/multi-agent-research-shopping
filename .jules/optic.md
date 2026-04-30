@@ -149,3 +149,7 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-04-30 - [Optimization] Truncate Apify Descriptions to Reduce Token Bloat
+Learning: When parsing data from the Apify `apify/google-search-scraper` actor in `researcher_agent/agent.py`, the extracted `description` field from organic results can sometimes be very long, causing unnecessary token bloat when passed as context to the LLM.
+Action: I implemented a truncation mechanism in `apify_product_search` to limit the length of the extracted description to 300 characters before appending it to the search results. This prevents token bloat and optimizes LLM costs without reducing the `resultsPerPage` count, which must remain high to filter out SEO noise.
