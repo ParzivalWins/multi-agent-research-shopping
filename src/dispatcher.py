@@ -401,6 +401,31 @@ async def process_review(command_text: str, channel_id: str, response_url: str):
         except Exception as e:
             logger.error(f"Failed to push judge result to response_url: {e}")
 
+async def process_stop_tracking(url_to_stop: str, response_url: str):
+    logger.info(f"Background task: Stopping tracking for {url_to_stop}")
+    try:
+        async with httpx.AsyncClient(timeout=30.0) as shopper_client:
+            events = await _adk_run(
+                shopper_client,
+                SHOPPER_URL,
+                "shopper_agent",
+                "slack-user",
+                f"Stop tracking {url_to_stop}",
+            )
+            result_msg = _extract_text(events)
+
+        if response_url:
+            async with httpx.AsyncClient() as client:
+                await client.post(response_url, json={"text": result_msg, "replace_original": True})
+    except Exception as e:
+        logger.error(f"Failed to stop tracking: {e}")
+        if response_url:
+            try:
+                async with httpx.AsyncClient() as client:
+                    await client.post(response_url, json={"text": f"Failed to stop tracking: {e}", "replace_original": True})
+            except Exception as e2:
+                logger.error(f"Failed to push stop error to response_url: {e2}")
+
 @app.post("/trigger/daily-shopper")
 async def trigger_daily_shopper(background_tasks: BackgroundTasks):
     """
@@ -523,20 +548,8 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                 for action in payload.get("actions", []):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
-                        async with httpx.AsyncClient(timeout=30.0) as shopper_client:
-                            events = await _adk_run(
-                                shopper_client,
-                                SHOPPER_URL,
-                                "shopper_agent",
-                                "slack-user",
-                                f"Stop tracking {url_to_stop}",
-                            )
-                            result_msg = _extract_text(events)
-
                         response_url = payload.get("response_url")
-                        if response_url:
-                            async with httpx.AsyncClient() as client:
-                                await client.post(response_url, json={"text": result_msg, "replace_original": True})
+                        background_tasks.add_task(process_stop_tracking, url_to_stop, response_url)
                 return {"status": "ok"}
 
         command_text = data.get("event", {}).get("text", "")
@@ -552,20 +565,8 @@ async def slack_events(request: Request, background_tasks: BackgroundTasks):
                 for action in payload.get("actions", []):
                     if action.get("action_id") == "stop_tracking_action":
                         url_to_stop = action.get("value")
-                        async with httpx.AsyncClient(timeout=30.0) as shopper_client:
-                            events = await _adk_run(
-                                shopper_client,
-                                SHOPPER_URL,
-                                "shopper_agent",
-                                "slack-user",
-                                f"Stop tracking {url_to_stop}",
-                            )
-                            result_msg = _extract_text(events)
-
                         response_url = payload.get("response_url")
-                        if response_url:
-                            async with httpx.AsyncClient() as client:
-                                await client.post(response_url, json={"text": result_msg, "replace_original": True})
+                        background_tasks.add_task(process_stop_tracking, url_to_stop, response_url)
                 return {"status": "ok"}
 
         command_text = data.get("text", "")
