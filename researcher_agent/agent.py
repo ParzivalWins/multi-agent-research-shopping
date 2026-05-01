@@ -32,9 +32,10 @@ def apify_product_search(query: str) -> str:
         for item in client.dataset(run["defaultDatasetId"]).iterate_items():
             organic = item.get("organicResults", [])
             for result in organic:
+                desc = result.get('description') or ""
                 results.append(
                     f"Title: {result.get('title')}\n"
-                    f"Description: {result.get('description')}\n"
+                    f"Description: {desc[:300]}\n"
                     f"URL: {result.get('url')}"
                 )
         return "\n\n".join(results) if results else "No solid scraping results found."
@@ -92,7 +93,7 @@ if MOCK_MODE:
     logger.info("Initializing Researcher Agent in ULTIMATE MOCK_MODE")
     root_agent = MockResearcher(
         name="researcher_agent_mock",
-        model="gemini-2.5-flash", # Required by ADK base
+        model="gemini-1.5-flash", # Required by ADK base
         instruction="MOCK",
     )
 
@@ -100,7 +101,7 @@ else:
     root_agent = Agent(
         name="researcher_agent",
         model=LabeledGemini(
-            model="gemini-2.5-flash",
+            "gemini-1.5-flash",
             labels={"agent": "researcher", "env": "prod"}
         ),
         instruction="""
