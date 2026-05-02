@@ -149,3 +149,9 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-05-02 - [Optimization] Apify Description Truncation
+Learning: Web search descriptions extracted from Apify were passed to the LLM without length limits, causing token bloat and increasing API costs.
+
+Action:
+I updated the Apify product search parser in `researcher_agent/agent.py` to appropriately truncate the `description` text to 300 characters. This optimization reduces token waste in standard web search payloads and maintains prompt efficiency for Gemini 2.5 Flash without losing critical context.
