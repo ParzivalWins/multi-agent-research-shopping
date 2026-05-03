@@ -149,3 +149,9 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-05-03 - [Optimization] Truncate Apify Descriptions & Fix Model Version
+Learning: We found an issue in `researcher_agent/agent.py` where Apify search descriptions were included in the agent's prompt in their entirety, potentially causing token bloat. Additionally, the model version used in the code was `gemini-2.5-flash`, which is an invalid model version.
+
+Action:
+I updated `researcher_agent/agent.py` to truncate Apify search descriptions to 300 characters to reduce the input token payload size without losing crucial context. I also downgraded the model version to `gemini-1.5-flash` to adhere to our memory guidelines and fix the invalid version string.
