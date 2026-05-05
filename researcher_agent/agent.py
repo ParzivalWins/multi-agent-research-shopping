@@ -32,9 +32,12 @@ def apify_product_search(query: str) -> str:
         for item in client.dataset(run["defaultDatasetId"]).iterate_items():
             organic = item.get("organicResults", [])
             for result in organic:
+                description = result.get('description')
+                if description:
+                    description = description[:300] + ('...' if len(description) > 300 else '')
                 results.append(
                     f"Title: {result.get('title')}\n"
-                    f"Description: {result.get('description')}\n"
+                    f"Description: {description}\n"
                     f"URL: {result.get('url')}"
                 )
         return "\n\n".join(results) if results else "No solid scraping results found."
