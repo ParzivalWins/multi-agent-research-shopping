@@ -149,3 +149,9 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-05-06 - [Optimization] Researcher Agent Token Cost Reduction
+Learning: In `researcher_agent/agent.py`, the `apify_product_search` tool appended the entire `description` field from organic search results. This caused token bloat and increased costs for the LLM. Truncating the description limits unnecessary token consumption.
+
+Action:
+I updated `researcher_agent/agent.py` to truncate the `description` string to a maximum of 300 characters, significantly reducing the prompt input token size when generating research summaries.
