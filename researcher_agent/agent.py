@@ -34,7 +34,7 @@ def apify_product_search(query: str) -> str:
             for result in organic:
                 results.append(
                     f"Title: {result.get('title')}\n"
-                    f"Description: {result.get('description')}\n"
+                    f"Description: {str(result.get('description', ''))[:300] if result.get('description') else 'None'}\n"
                     f"URL: {result.get('url')}"
                 )
         return "\n\n".join(results) if results else "No solid scraping results found."
