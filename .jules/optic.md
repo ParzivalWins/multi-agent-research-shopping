@@ -149,3 +149,8 @@ Learning: The researcher agent was allocating too much memory in Cloud Run (`512
 Action:
 I reduced the `researcher` agent's memory to `256Mi` in `deploy.yml`. I updated `src/researcher.py` to correctly iterate over `organicResults` and extract `title`, `description`, and `url`. I also fixed the `LabeledGemini` instantiation to use the positional model argument.
 
+
+## 2026-04-24 - [Optimization] Researcher Context Caching (v2.0 PRD fulfillment)
+Learning: The `researcher_agent/agent.py` App definition was missing `ContextCacheConfig`, which is an unchecked requirement in PRD v2.0 to minimize Flash token costs for static instructions.
+Action:
+I added `ContextCacheConfig(ttl_seconds=1800, min_tokens=2048)` to the `researcher_agent` App definition and updated the PRD to reflect the completed step.
