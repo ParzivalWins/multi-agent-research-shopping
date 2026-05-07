@@ -1,6 +1,7 @@
 import logging
 from google.adk import Agent
 from google.adk.apps import App
+from google.adk.apps.app import ContextCacheConfig
 from apify_client import ApifyClient
 from src.settings import settings
 from src.cost_management import LabeledGemini
@@ -92,7 +93,7 @@ if MOCK_MODE:
     logger.info("Initializing Researcher Agent in ULTIMATE MOCK_MODE")
     root_agent = MockResearcher(
         name="researcher_agent_mock",
-        model="gemini-2.5-flash", # Required by ADK base
+        model="gemini-1.5-flash", # Required by ADK base
         instruction="MOCK",
     )
 
@@ -100,7 +101,7 @@ else:
     root_agent = Agent(
         name="researcher_agent",
         model=LabeledGemini(
-            model="gemini-2.5-flash",
+            "gemini-1.5-flash",
             labels={"agent": "researcher", "env": "prod"}
         ),
         instruction="""
@@ -128,5 +129,9 @@ else:
 
 app = App(
     name="researcher_agent",
-    root_agent=root_agent
+    root_agent=root_agent,
+    context_cache_config=ContextCacheConfig(
+        ttl_seconds=1800,
+        min_tokens=2048
+    )
 )
